@@ -176,15 +176,26 @@ def render(
 
 
 def master_audio(src: Path, out: Path, target: float = -14.0) -> Path:
-    """Two-pass loudnorm to platform loudness (-14 LUFS, -1 dBTP); video stream is copied."""
+    """Normalize to platform loudness (-14 LUFS, -1 dBTP); video stream is copied.
+
+    When the true peak leaves room, a plain gain hits the target exactly. Otherwise loudnorm limits peaks; it
+    attenuates inputs shorter than its 3 s window instead of normalizing them, so the audio is padded with
+    silence (gated out of the measurement) to 3 s and trimmed back afterwards.
+    """
     m = loudness(src)
     if not m or m["integrated_lufs"] < -60:
         shutil.copy2(src, out)
         return out
-    af = (
-        f"loudnorm=I={target}:TP=-1:LRA=11:measured_I={m['integrated_lufs']}:measured_TP={m['true_peak_db']}"
-        f":measured_LRA={m['lra']}:linear=true"
-    )
+    gain = target - m["integrated_lufs"]
+    if m["true_peak_db"] + gain <= -1:
+        af = f"volume={gain:.2f}dB"
+    else:
+        af = (
+            f"apad=whole_dur=3,"
+            f"loudnorm=I={target}:TP=-1:LRA=11:measured_I={m['integrated_lufs']}:measured_TP={m['true_peak_db']}"
+            f":measured_LRA={m['lra']}:linear=true,"
+            f"atrim=end={media_duration(src):.3f}"
+        )
     try:
         ffmpeg(
             "-i",

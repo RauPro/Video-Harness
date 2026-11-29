@@ -11,6 +11,8 @@ from .timeline import Timeline, lint_timeline
 
 TIKTOK_UI_BOTTOM = 0.18  # bottom ~18% of a vertical frame is covered by caption/buttons UI
 TIKTOK_UI_RIGHT = 0.12
+LOUDNESS_TARGET = -14.0  # LUFS, what master_audio normalizes to
+LOUDNESS_TOLERANCE = 2.0
 
 
 def _x_extent(o) -> list[float]:
@@ -41,8 +43,12 @@ def run_qa(tl: Timeline, video: Path, project: Path, voice_duration: float | Non
         issues.append(f"duration {info.duration:.2f}s != timeline {expected:.2f}s")
     loud = loudness(video)
     if loud:
-        if abs(loud["integrated_lufs"] + 14) > 2:
-            warnings.append(f"loudness {loud['integrated_lufs']:.1f} LUFS (target -14)")
+        lufs = loud["integrated_lufs"]
+        if abs(lufs - LOUDNESS_TARGET) > LOUDNESS_TOLERANCE:
+            issues.append(
+                f"loudness {lufs:.1f} LUFS is {'too quiet' if lufs < LOUDNESS_TARGET else 'too loud'}: "
+                f"target {LOUDNESS_TARGET:.0f} ±{LOUDNESS_TOLERANCE:.0f} LUFS (render with mastering on)"
+            )
         if loud["true_peak_db"] > -0.5:
             warnings.append(f"true peak {loud['true_peak_db']:.1f} dBTP (target <= -1)")
     else:
