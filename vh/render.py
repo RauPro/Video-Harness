@@ -113,8 +113,17 @@ def preview(project: Path) -> None:
     props = project / "out" / "props.json"
     if not props.is_file():
         raise RenderError("out/props.json not found; run `vh build` or `vh render` for this project first")
+    cli = RENDERER_DIR / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"
+    if not cli.is_file():
+        raise RenderError(f"renderer deps missing; run `vh setup` (npm install in {RENDERER_DIR})")
+    node = shutil.which("node")
+    if not node:
+        raise RenderError("node not found; install Node.js 20+")
     cmd = [
-        *_npx(),
+        node,
+        "--require",
+        str((RENDERER_DIR / "studio-loopback.cjs").resolve()),
+        str(cli.resolve()),
         "studio",
         "src/index.ts",
         "--force-new",
