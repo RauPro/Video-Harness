@@ -57,8 +57,10 @@ uv run vh preview projects/bangkok        # open the rendered project in Remotio
 ```
 
 Run `uv run vh preview <project>` after `vh build` or `vh render`. Studio loads the project's
-`out/props.json` and serves its media from the project directory. To open the built-in overlay demo
-instead, run `cd renderer && npm run studio`. `uv run vh --help` lists all commands.
+`out/props.json` and serves its media from the project directory. Use the **Local** URL printed by
+Studio; `vh preview` is reachable only from the local machine, even if Studio also prints a Network URL.
+To open the built-in overlay demo instead, run `cd renderer && npm run studio`.
+`uv run vh --help` lists all commands.
 
 ## Demo
 

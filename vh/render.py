@@ -121,7 +121,9 @@ def preview(project: Path) -> None:
         f"--props={props}",
         f"--public-dir={project}",
     ]
-    if subprocess.run(cmd, cwd=RENDERER_DIR).returncode != 0:
+    preload = (RENDERER_DIR / "studio-loopback.cjs").resolve().as_posix().replace("\\", "\\\\").replace('"', '\\"')
+    node_options = f'{os.environ.get("NODE_OPTIONS", "")} --require="{preload}"'.strip()
+    if subprocess.run(cmd, cwd=RENDERER_DIR, env={**os.environ, "NODE_OPTIONS": node_options}).returncode != 0:
         raise RenderError("remotion studio failed (see output above)")
 
 
