@@ -25,6 +25,7 @@ from vh.timeline import (
     Transition,
     VideoClip,
     Voiceover,
+    WordAnchor,
     Zoom,
     load_timeline,
     save_timeline,
@@ -181,7 +182,7 @@ def main(project: Path) -> None:
         ListHeader(type="listHeader", start=at("uno", 8), duration=2.0, number=1, title="La renta"),
         PriceStamp(
             type="priceStamp",
-            start=at("uno", 8) + 2.0,
+            start=WordAnchor(word="trescientos"),
             duration=1.8,
             amount="$300",
             label="Condominio",
@@ -192,7 +193,7 @@ def main(project: Path) -> None:
         ListHeader(type="listHeader", start=at("tres", 16), duration=2.0, number=3, title="El transporte"),
         ComingUp(type="comingUp", start=max(0.0, end - 2.2), duration=2.0, text="PARTE 2..."),
     ]
-    tl.overlays = [o for o in tl.overlays if o.start + o.duration <= end]
+    tl.overlays = [o for o in tl.overlays if isinstance(o.start, WordAnchor) or o.end <= end]
     save_timeline(tl, project / "timeline.json")
     print(f"demo project ready: {project} ({end:.1f}s, {len(tl.video)} shots)")
 

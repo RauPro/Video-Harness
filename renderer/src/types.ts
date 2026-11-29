@@ -28,8 +28,9 @@ export type VideoClip = {
   tailMax?: number;
 };
 
-type Base = {start: number; duration: number; sfx?: string};
-export type Overlay = Base &
+export type WordAnchor = {word: string; occurrence?: number; offset?: number};
+type Base<Start> = {start: Start; duration: number; sfx?: string};
+export type Overlay<Start = number | WordAnchor> = Base<Start> &
   (
     | {type: 'kineticText'; text: string; highlight: string[]; position: Position; size: 'm' | 'l' | 'xl';
         animation: 'pop' | 'slide' | 'typewriter' | 'stack'; color?: string; highlightColor?: string}
@@ -48,7 +49,7 @@ export type Overlay = Base &
     | {type: 'progressBar'; color?: string}
   );
 
-export type Timeline = {
+export type Timeline<Start = number | WordAnchor> = {
   version: 1;
   title: string;
   format: 'vertical' | 'horizontal' | 'square';
@@ -59,7 +60,7 @@ export type Timeline = {
   captions?: {src: string; preset?: CaptionPreset; position?: Position; maxWords?: number; uppercase?: boolean;
     highlight: string[]; hideDuring: [number, number][]};
   video: VideoClip[];
-  overlays: Overlay[];
+  overlays: Overlay<Start>[];
   sfx: {src: string; start: number; volume: number}[];
 };
 
@@ -80,7 +81,7 @@ export type Theme = {
 export type Caption = {text: string; startMs: number; endMs: number; timestampMs: number | null; confidence: number | null};
 
 export type Props = {
-  timeline: Timeline;
+  timeline: Timeline<number>;
   theme: Theme;
   captions: Caption[];
   speech: [number, number][];

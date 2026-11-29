@@ -70,9 +70,11 @@ def narration_from_script(script: str) -> str:
     return re.sub(r"\s+", " ", " ".join(lines)).strip()
 
 
-def _norm(token: str) -> str:
+def normalize_word(token: str, *, preserve_currency: bool = False) -> str:
     t = unicodedata.normalize("NFKD", token.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
+    if preserve_currency:
+        return "".join(c for c in t if re.fullmatch(r"[\w%]", c) or unicodedata.category(c) == "Sc")
     return re.sub(r"[^\w$%]+", "", t)
 
 
@@ -81,8 +83,8 @@ def align_to_script(words: list[Caption], script_text: str) -> list[Caption]:
     tokens = script_text.split()
     if not words or not tokens:
         return words
-    a = [_norm(w["text"]) for w in words]
-    b = [_norm(t) for t in tokens]
+    a = [normalize_word(w["text"]) for w in words]
+    b = [normalize_word(t) for t in tokens]
     out: list[Caption] = []
     sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
@@ -114,8 +116,8 @@ def align_to_script(words: list[Caption], script_text: str) -> list[Caption]:
     return with_spacing(out)
 
 
-def speech_regions(words: list[Caption], max_gap_ms: int = 600, pad_ms: int = 120) -> list[list[int]]:
-    regions: list[list[int]] = []
+def speech_regions(words: list[Caption], max_gap_ms: int = 600, pad_ms: int = 120) -> list[list[float]]:
+    regions: list[list[float]] = []
     for w in words:
         s, e = w["startMs"] - pad_ms, w["endMs"] + pad_ms
         if regions and s - regions[-1][1] <= max_gap_ms:

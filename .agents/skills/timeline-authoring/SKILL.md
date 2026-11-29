@@ -57,6 +57,21 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
 | `emoji` | reaction | `emoji`, `x`, `y`, `size` |
 | `progressBar` | retention bar | `color` |
 
+`start` can be seconds on the output timeline or a caption-word anchor. For a spoken price:
+
+```json
+{"type": "priceStamp", "start": {"word": "trescientos"}, "duration": 1.8, "amount": "$300", "sfx": "cash"}
+```
+
+Anchors use the word's start time in `captions.src` (default `captions.json`), including the
+`voiceover.start` delay rounded to the render frame. Anchors work even when captions aren't shown.
+Match one word, ignoring case, accents, spacing, and punctuation. If the anchor includes a currency
+symbol, it must match the transcript (for example, `€300` won't match `£300`). For repeated
+words, set `"occurrence": 2` for the second match in transcript order (default 1). Set `"offset": -0.1`
+to start a tenth of a second early (default 0). The overlay's `sfx` plays at the same resolved start.
+Set `duration` long enough for the full spoken phrase. `vh validate` and `vh build` reject missing
+transcripts, unmatched words or occurrences, and starts before zero.
+
 `position`: `top|upper|center|lower|bottom`. Keep text out of the bottom 18% and right 12% on vertical
 (TikTok UI); `vh qa` checks it. Captions step aside automatically under centered `priceStamp`/`kineticText`/
 `infoCard` and under `questionCard`; use `captions.hideDuring: [[a,b]]` for other cases.
@@ -72,6 +87,6 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
 
 ## Timing recipe
 
-Take `phrases.json`. One shot per phrase, split long phrases to meet the style's `avgShotSeconds`. Put overlays on
-the phrase that names them (price stamp starts on the number word: find it in `captions.json`). Punch-in on the
+Take `phrases.json`. One shot per phrase, split long phrases to meet the style's `avgShotSeconds`. Anchor overlays
+to the caption word they illustrate (e.g. start a price stamp on the number word). Punch-in on the
 stressed word. Start the next shot ~0-2 frames before the phrase so the cut lands with the word.
