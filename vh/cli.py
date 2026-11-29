@@ -12,6 +12,7 @@ from rich.table import Table
 
 from . import paths
 from .catalog import Catalog
+from .timeline import CaptionAnchorError
 
 app = typer.Typer(help="Video-Harness: footage -> script -> voice -> timeline -> render -> QA.", no_args_is_help=True)
 console = Console()
@@ -315,12 +316,13 @@ def validate(project: ProjectArg) -> None:
 
     from .render import voice_duration
     from .styles import load_theme
-    from .timeline import lint_errors, lint_timeline
+    from .timeline import lint_errors, lint_timeline, resolve_overlay_starts
 
     try:
         tl = _tl(project)
         load_theme(tl.style)
-    except (ValidationError, KeyError) as e:
+        tl = resolve_overlay_starts(tl, project)
+    except (CaptionAnchorError, ValidationError, KeyError) as e:
         _fail(str(e))
     errors = lint_errors(tl)
     for w in lint_timeline(tl, voice_duration(tl, project)):
@@ -358,7 +360,10 @@ def render(
 
     tl = _tl(project)
     dest = out or project / "out" / ("preview.mp4" if preview else "final.mp4")
-    run(tl, project, dest, preview=preview, master=master, concurrency=concurrency)
+    try:
+        run(tl, project, dest, preview=preview, master=master, concurrency=concurrency)
+    except CaptionAnchorError as e:
+        _fail(str(e))
     console.print(f"[green]rendered[/green] {dest}")
 
 
@@ -379,7 +384,10 @@ def still(project: ProjectArg, at: Annotated[float, typer.Option(help="Seconds")
     """Render one frame (fast visual check of an overlay/caption)."""
     from .render import still as run
 
-    out = run(_tl(project), project, at, project / "out" / "stills" / f"{at:07.2f}.png")
+    try:
+        out = run(_tl(project), project, at, project / "out" / "stills" / f"{at:07.2f}.png")
+    except CaptionAnchorError as e:
+        _fail(str(e))
     console.print(str(out))
 
 
@@ -393,7 +401,10 @@ def qa(project: ProjectArg, video: Path | None = None) -> None:
     v = video or next((p for p in [project / "out" / "final.mp4", project / "out" / "preview.mp4"] if p.exists()), None)
     if not v:
         _fail("no render found; run `vh render` first")
-    report = run_qa(tl, v, project, voice_duration(tl, project))
+    try:
+        report = run_qa(tl, v, project, voice_duration(tl, project))
+    except CaptionAnchorError as e:
+        _fail(str(e))
     for i in report["issues"]:
         console.print(f"[red]issue[/red]: {i}")
     for w in report["warnings"]:

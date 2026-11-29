@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 from .ffmpeg import black_segments, contact_sheet, loudness, probe, thumbnail
-from .timeline import Timeline, lint_timeline
+from .timeline import Timeline, lint_timeline, resolve_overlay_starts
 
 TIKTOK_UI_BOTTOM = 0.18  # bottom ~18% of a vertical frame is covered by caption/buttons UI
 TIKTOK_UI_RIGHT = 0.12
@@ -30,6 +30,7 @@ def _x_extent(o) -> list[float]:
 
 
 def run_qa(tl: Timeline, video: Path, project: Path, voice_duration: float | None = None) -> dict:
+    tl = resolve_overlay_starts(tl, project)
     info = probe(video)
     expected = tl.computed_duration()
     issues: list[str] = []

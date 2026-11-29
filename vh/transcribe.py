@@ -70,7 +70,7 @@ def narration_from_script(script: str) -> str:
     return re.sub(r"\s+", " ", " ".join(lines)).strip()
 
 
-def _norm(token: str) -> str:
+def normalize_word(token: str) -> str:
     t = unicodedata.normalize("NFKD", token.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
     return re.sub(r"[^\w$%]+", "", t)
@@ -81,8 +81,8 @@ def align_to_script(words: list[Caption], script_text: str) -> list[Caption]:
     tokens = script_text.split()
     if not words or not tokens:
         return words
-    a = [_norm(w["text"]) for w in words]
-    b = [_norm(t) for t in tokens]
+    a = [normalize_word(w["text"]) for w in words]
+    b = [normalize_word(t) for t in tokens]
     out: list[Caption] = []
     sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
     for op, i1, i2, j1, j2 in sm.get_opcodes():

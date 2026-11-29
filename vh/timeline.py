@@ -6,10 +6,13 @@ All times are in seconds on the output timeline unless the field name says other
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .transcribe import Caption, normalize_word
 
 Format = Literal["vertical", "horizontal", "square"]
 FORMAT_SIZES: dict[str, tuple[int, int]] = {
@@ -72,13 +75,25 @@ class VideoClip(Model):
         return self.start + self.duration
 
 
+class WordAnchor(Model):
+    word: str = Field(min_length=1, description="Caption word to start on.")
+    occurrence: int = Field(1, ge=1, description="1-based match in transcript order.")
+    offset: float = Field(0, allow_inf_nan=False, description="Seconds before (negative) or after the word start.")
+
+
+class CaptionAnchorError(ValueError):
+    pass
+
+
 class _Overlay(Model):
-    start: float = Field(ge=0)
+    start: Annotated[float, Field(ge=0)] | WordAnchor
     duration: float = Field(gt=0)
     sfx: str | None = Field(None, description="Optional sound effect played at overlay start.")
 
     @property
     def end(self) -> float:
+        if isinstance(self.start, WordAnchor):
+            raise CaptionAnchorError("resolve caption-word overlay starts before calculating overlay end")
         return self.start + self.duration
 
 
@@ -277,6 +292,52 @@ def load_timeline(path: Path) -> Timeline:
 
 def save_timeline(tl: Timeline, path: Path) -> None:
     Path(path).write_text(tl.model_dump_json(indent=2, exclude_none=True) + "\n")
+
+
+def load_caption_words(tl: Timeline, project: Path, *, required: bool = False) -> list[Caption]:
+    path = project / (tl.captions.src if tl.captions else "captions.json")
+    anchored = any(isinstance(o.start, WordAnchor) for o in tl.overlays)
+    if not (tl.voiceover or tl.captions or anchored):
+        return []
+    if not path.exists():
+        if anchored:
+            raise CaptionAnchorError(f"{path} missing for caption-word overlay starts; run `vh captions {project}`")
+        if required:
+            raise FileNotFoundError(path)
+        return []
+    words = json.loads(path.read_text())
+    offset = round((tl.voiceover.start if tl.voiceover else 0) * 1000)
+    if offset:
+        words = [{**w, "startMs": w["startMs"] + offset, "endMs": w["endMs"] + offset} for w in words]
+    return words
+
+
+def resolve_overlay_starts(tl: Timeline, project: Path, *, words: list[Caption] | None = None) -> Timeline:
+    if not any(isinstance(o.start, WordAnchor) for o in tl.overlays):
+        return tl
+    if words is None:
+        words = load_caption_words(tl, project)
+    matches: dict[str, list[float]] = {}
+    for word in words:
+        matches.setdefault(normalize_word(word["text"]), []).append(word["startMs"] / 1000)
+    overlays = []
+    for i, overlay in enumerate(tl.overlays):
+        anchor = overlay.start
+        if not isinstance(anchor, WordAnchor):
+            overlays.append(overlay)
+            continue
+        label = f"overlay {i + 1} ({overlay.type}): caption word {anchor.word!r} occurrence {anchor.occurrence}"
+        token = normalize_word(anchor.word)
+        times = matches.get(token, [])
+        if not token or len(times) < anchor.occurrence:
+            raise CaptionAnchorError(f"{label} not found ({len(times) if token else 0} matches)")
+        start = times[anchor.occurrence - 1] + anchor.offset
+        if not math.isfinite(start) or start < 0:
+            raise CaptionAnchorError(
+                f"{label} resolves to an invalid start ({start}s); expected finite and non-negative"
+            )
+        overlays.append(overlay.model_copy(update={"start": start}))
+    return tl.model_copy(update={"overlays": overlays})
 
 
 def lint_errors(tl: Timeline) -> list[str]:

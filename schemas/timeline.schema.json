@@ -4,9 +4,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -177,9 +184,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -222,9 +236,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -288,9 +309,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -340,9 +368,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -459,9 +494,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -562,9 +604,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -671,9 +720,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -752,9 +808,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -891,9 +954,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -994,9 +1064,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -1046,9 +1123,16 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "minimum": 0,
-          "title": "Start",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/WordAnchor"
+            }
+          ],
+          "title": "Start"
         },
         "duration": {
           "exclusiveMinimum": 0,
@@ -1395,6 +1479,35 @@
         "src"
       ],
       "title": "Voiceover",
+      "type": "object"
+    },
+    "WordAnchor": {
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "description": "Caption word to start on.",
+          "minLength": 1,
+          "title": "Word",
+          "type": "string"
+        },
+        "occurrence": {
+          "default": 1,
+          "description": "1-based match in transcript order.",
+          "minimum": 1,
+          "title": "Occurrence",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Seconds before (negative) or after the word start.",
+          "title": "Offset",
+          "type": "number"
+        }
+      },
+      "required": [
+        "word"
+      ],
+      "title": "WordAnchor",
       "type": "object"
     },
     "Zoom": {

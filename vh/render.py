@@ -15,7 +15,7 @@ from .paths import RENDERER_DIR, SFX_DIR
 from .sfx import LIBRARY
 from .sfx import generate as generate_sfx
 from .styles import load_theme
-from .timeline import ImageInsert, Timeline, lint_timeline
+from .timeline import ImageInsert, Timeline, lint_timeline, load_caption_words, resolve_overlay_starts
 from .transcribe import speech_regions
 
 
@@ -36,7 +36,22 @@ def _sfx_src(project: Path, name: str) -> str:
     return name
 
 
+def _render_inputs(tl: Timeline, project: Path) -> tuple[Timeline, dict, list[dict], bool]:
+    theme = load_theme(tl.style)
+    show = tl.captions is not None and (tl.captions.preset or theme["captions"]["preset"]) != "none"
+    try:
+        words = load_caption_words(tl, project, required=show)
+    except FileNotFoundError as e:
+        raise RenderError(f"{e.args[0]} missing; run `vh captions {project}`") from e
+    return resolve_overlay_starts(tl, project, words=words), theme, words, show
+
+
 def resolve_props(tl: Timeline, project: Path) -> dict:
+    tl, theme, words, show = _render_inputs(tl, project)
+    return _resolve_props(tl, project, theme, words, show)
+
+
+def _resolve_props(tl: Timeline, project: Path, theme: dict, words: list[dict], show: bool) -> dict:
     missing = [c.id for c in tl.video if not c.src or not (project / c.src).exists()]
     if missing:
         raise RenderError(f"clips not conformed: {missing}; run `vh conform {project}` first")
@@ -50,17 +65,6 @@ def resolve_props(tl: Timeline, project: Path) -> dict:
                     raise RenderError(str(e)) from e
                 if cached.suffix == ".mp4" and (media_duration(cached) or 0) < ov.duration - 0.05:
                     raise RenderError(f"{e}; cached {ov.media} is shorter than the insert's {ov.duration}s") from e
-    theme = load_theme(tl.style)
-    words: list[dict] = []
-    cap_path = project / (tl.captions.src if tl.captions else "captions.json")
-    show = tl.captions is not None and (tl.captions.preset or theme["captions"]["preset"]) != "none"
-    if cap_path.exists() and (tl.voiceover or tl.captions):
-        words = json.loads(cap_path.read_text())
-        offset = round((tl.voiceover.start if tl.voiceover else 0) * 1000)
-        if offset:
-            words = [{**c, "startMs": c["startMs"] + offset, "endMs": c["endMs"] + offset} for c in words]
-    elif show:
-        raise RenderError(f"{cap_path} missing; run `vh captions {project}`")
     captions = words if show else []
     if words:
         speech = speech_regions(words)
@@ -100,8 +104,7 @@ def _npx() -> list[str]:
     return [npx, "--no-install", "remotion"]
 
 
-def write_props(tl: Timeline, project: Path) -> Path:
-    props = resolve_props(tl, project)
+def write_props(props: dict, project: Path) -> Path:
     path = project / "out" / "props.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(props))
@@ -134,9 +137,10 @@ def render(
     master: bool = True,
     concurrency: int | None = None,
 ) -> Path:
+    tl, theme, words, show = _render_inputs(tl, project)
     for w in lint_timeline(tl):
         print(f"warning: {w}")
-    props = write_props(tl, project)
+    props = write_props(_resolve_props(tl, project, theme, words, show), project)
     out.parent.mkdir(parents=True, exist_ok=True)
     raw = out.with_name(out.stem + ".raw.mp4") if master else out
     cmd = [
@@ -200,8 +204,9 @@ def master_audio(src: Path, out: Path, target: float = -14.0) -> Path:
 
 
 def still(tl: Timeline, project: Path, at: float, out: Path) -> Path:
-    props = write_props(tl, project)
-    frame = min(round(at * tl.fps), round(tl.computed_duration() * tl.fps) - 1)
+    data = resolve_props(tl, project)
+    props = write_props(data, project)
+    frame = min(round(at * tl.fps), data["durationInFrames"] - 1)
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         *_npx(),

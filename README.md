@@ -67,6 +67,10 @@ uv run python scripts/make_demo.py /tmp/demo   # synthetic footage + offline voi
 uv run vh build /tmp/demo
 ```
 
+The demo's `$300` badge and cash sound use `"start": {"word": "trescientos"}` to start on the spoken price.
+See [timeline authoring](.agents/skills/timeline-authoring/SKILL.md#overlays-overlays-all-with-start-duration-optional-sfx)
+for repeated words and timing offsets.
+
 ## Development
 
 ```
