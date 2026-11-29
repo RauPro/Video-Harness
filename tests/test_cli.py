@@ -34,6 +34,7 @@ def test_preview_uses_project_props_and_media(tmp_path, monkeypatch):
                 "remotion",
                 "studio",
                 "src/index.ts",
+                "--force-new",
                 f"--props={props}",
                 f"--public-dir={project}",
             ],

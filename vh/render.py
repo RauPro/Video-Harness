@@ -117,6 +117,7 @@ def preview(project: Path) -> None:
         *_npx(),
         "studio",
         "src/index.ts",
+        "--force-new",
         f"--props={props}",
         f"--public-dir={project}",
     ]
