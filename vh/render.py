@@ -209,6 +209,7 @@ def master_audio(src: Path, out: Path, target: float = -14.0) -> Path:
                 tmp = Path(name)
                 try:
                     _encode_audio(out, tmp, f"volume={fix:.2f}dB")
+                    shutil.copymode(out, tmp)
                     tmp.replace(out)
                 finally:
                     tmp.unlink(missing_ok=True)
