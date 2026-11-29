@@ -60,8 +60,7 @@ def build_filter(clip: VideoClip, w: int, h: int, fps: int, src_w: int, src_h: i
     return f"{vf},fps={fps},format=yuv420p,setsar=1"
 
 
-def conform_clip(tl: Timeline, clip: VideoClip, project: Path, catalog: Catalog, force: bool = False) -> VideoClip:
-    src = catalog.resolve(clip.source)
+def conform_clip(tl: Timeline, clip: VideoClip, project: Path, src: Path, force: bool = False) -> VideoClip:
     if not src.is_absolute():
         src = (project / src).resolve()
     if not src.exists():
@@ -177,8 +176,9 @@ def conform_insert(ov: ImageInsert, project: Path, catalog: Catalog) -> None:
 
 
 def conform(tl: Timeline, project: Path, catalog: Catalog, *, workers: int = 3, force: bool = False) -> Timeline:
+    sources = [catalog.resolve(clip.source) for clip in tl.video]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(lambda c: conform_clip(tl, c, project, catalog, force), tl.video))
+        list(pool.map(lambda clip, src: conform_clip(tl, clip, project, src, force), tl.video, sources))
     for ov in tl.overlays:
         if isinstance(ov, ImageInsert):
             conform_insert(ov, project, catalog)
