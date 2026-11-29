@@ -307,7 +307,13 @@ def load_caption_words(tl: Timeline, project: Path, *, required: bool = False) -
             raise FileNotFoundError(path)
         return []
     words = json.loads(path.read_text())
-    offset = round((tl.voiceover.start if tl.voiceover else 0) * 1000)
+    offset = 0.0
+    if tl.voiceover:
+        position = tl.voiceover.start * tl.fps
+        frame = math.floor(position)
+        # Match Remotion's Math.round: half frames round toward positive infinity.
+        frame += position - frame >= 0.5
+        offset = frame * 1000 / tl.fps
     if offset:
         words = [{**w, "startMs": w["startMs"] + offset, "endMs": w["endMs"] + offset} for w in words]
     return words

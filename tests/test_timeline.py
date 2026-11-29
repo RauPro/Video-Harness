@@ -87,13 +87,13 @@ def test_compile_word_anchor_with_hidden_captions_and_voice_delay(tmp_path):
     (tmp_path / "cash.wav").touch()
     tl = Timeline.model_validate(
         {
-            "voiceover": {"src": "voice.wav", "start": 0.35},
+            "voiceover": {"src": "voice.wav", "start": 0.4},
             "captions": {"src": "words.json", "preset": "none"},
             "overlays": [
                 {"type": "flash", "start": 0.25, "duration": 0.25},
                 {
                     "type": "priceStamp",
-                    "start": {"word": "dolares", "occurrence": 2, "offset": -0.05},
+                    "start": {"word": "dolares", "occurrence": 2, "offset": -0.1},
                     "duration": 1,
                     "amount": "$300",
                     "sfx": "cash.wav",
@@ -123,6 +123,26 @@ def test_word_anchor_distinguishes_currencies(tmp_path):
     )
     props = resolve_props(tl, tmp_path)
     assert [o["start"] for o in props["timeline"]["overlays"]] == [0.8, 0.4, 0.4]
+
+
+def test_word_anchor_uses_voiceover_render_frame(tmp_path):
+    (tmp_path / "captions.json").write_text(json.dumps([{"text": "Price", "startMs": 190, "endMs": 400}]))
+    (tmp_path / "cash.wav").touch()
+    tl = Timeline.model_validate(
+        {
+            "fps": 30,
+            "voiceover": {"src": "voice.wav", "start": 0.35},
+            "captions": {},
+            "overlays": [
+                {"type": "flash", "start": {"word": "price"}, "duration": 0.5, "sfx": "cash.wav"},
+            ],
+        }
+    )
+    props = resolve_props(tl, tmp_path)
+    start = props["timeline"]["overlays"][0]["start"]
+    assert start == pytest.approx(11 / 30 + 0.19)
+    assert props["captions"][0]["startMs"] == pytest.approx(start * 1000)
+    assert props["timeline"]["sfx"][0]["start"] == start
 
 
 @pytest.mark.parametrize(

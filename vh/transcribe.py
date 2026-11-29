@@ -116,8 +116,8 @@ def align_to_script(words: list[Caption], script_text: str) -> list[Caption]:
     return with_spacing(out)
 
 
-def speech_regions(words: list[Caption], max_gap_ms: int = 600, pad_ms: int = 120) -> list[list[int]]:
-    regions: list[list[int]] = []
+def speech_regions(words: list[Caption], max_gap_ms: int = 600, pad_ms: int = 120) -> list[list[float]]:
+    regions: list[list[float]] = []
     for w in words:
         s, e = w["startMs"] - pad_ms, w["endMs"] + pad_ms
         if regions and s - regions[-1][1] <= max_gap_ms:
