@@ -47,7 +47,7 @@ def test_conform_cuts_and_crops(tmp_path):
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize("audio", ["sine=f=440,volume=-20dB", "anoisesrc=color=pink:amplitude=0.1"])
+@pytest.mark.parametrize("audio", ["sine=f=440,volume=-20dB", "anoisesrc=color=pink:amplitude=0.1:seed=1"])
 def test_master_audio_normalizes_clips_shorter_than_loudnorm_window(tmp_path, audio):
     src = make_clip(tmp_path / "short.mp4", "320x180", seconds=2, audio=audio)
     out = master_audio(src, tmp_path / "mastered.mp4")

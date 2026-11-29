@@ -197,26 +197,38 @@ def master_audio(src: Path, out: Path, target: float = -14.0) -> Path:
             f"atrim=end={media_duration(src):.3f}"
         )
     try:
-        ffmpeg(
-            "-i",
-            str(src),
-            "-c:v",
-            "copy",
-            "-af",
-            af,
-            "-ar",
-            "48000",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "256k",
-            "-movflags",
-            "+faststart",
-            str(out),
-        )
+        _encode_audio(src, out, af)
+        if not af.startswith("volume"):
+            # loudnorm's dynamic mode can drift a dB or two; trim the residual with a peak-safe gain.
+            m = loudness(out)
+            fix = min(target - m["integrated_lufs"], -1 - m["true_peak_db"]) if m else 0.0
+            if abs(fix) > 0.3:
+                tmp = out.with_name(out.stem + ".gain" + out.suffix)
+                _encode_audio(out, tmp, f"volume={fix:.2f}dB")
+                tmp.replace(out)
     except FFmpegError:
         shutil.copy2(src, out)
     return out
+
+
+def _encode_audio(src: Path, out: Path, af: str) -> None:
+    ffmpeg(
+        "-i",
+        str(src),
+        "-c:v",
+        "copy",
+        "-af",
+        af,
+        "-ar",
+        "48000",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "256k",
+        "-movflags",
+        "+faststart",
+        str(out),
+    )
 
 
 def still(tl: Timeline, project: Path, at: float, out: Path) -> Path:
