@@ -108,6 +108,22 @@ def write_props(tl: Timeline, project: Path) -> Path:
     return path
 
 
+def preview(project: Path) -> None:
+    project = project.resolve()
+    props = project / "out" / "props.json"
+    if not props.is_file():
+        raise RenderError("out/props.json not found; run `vh build` or `vh render` for this project first")
+    cmd = [
+        *_npx(),
+        "studio",
+        "src/index.ts",
+        f"--props={props}",
+        f"--public-dir={project}",
+    ]
+    if subprocess.run(cmd, cwd=RENDERER_DIR).returncode != 0:
+        raise RenderError("remotion studio failed (see output above)")
+
+
 def render(
     tl: Timeline,
     project: Path,
