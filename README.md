@@ -7,6 +7,7 @@ and loudness mastering.
 
 ```
 footage ──vh ingest──▶ catalog (SQLite, files stay in place)
+idea ──vh memory search──▶ script draft ──vh memory check──▶ script.md
 script.md ──vh voiceover──▶ voice ──vh captions──▶ word timings + phrases
 agent: vh search / vh show (contact sheets) ──▶ timeline.json
 vh build: validate ─▶ conform (ffmpeg: cut, crop, 360 reframe, H.264) ─▶ render (Remotion) ─▶ qa
@@ -41,12 +42,54 @@ The agent follows `AGENTS.md` (Claude Code reads it via `CLAUDE.md`) and the ski
 (symlinked to `.claude/skills/`): `make-video`, `footage-search`, `timeline-authoring`, `creator-styles`,
 `video-qa`, `insta360`.
 
+## Creative memory
+
+Before drafting, search past videos for a similar topic or angle. After drafting, check for likely repeated
+hooks and facts; related videos can also suggest jokes, punchlines and recurring bits worth calling back to.
+
+```sh
+uv run vh memory reindex
+uv run vh memory search "comida curiosa en Bangkok"
+uv run vh memory check projects/bangkok/script.md
+```
+
+The editable source of truth is one JSON file per published video in [`memory/videos/`](memory/videos/).
+Files contain an ID, URL, publication date, title, topic, place, public description, hook, facts, jokes,
+punchlines, recurring bits, tags and notes. Edit and commit the records, not the generated index. Search and
+check refresh the index when records change. The database lives under `~/.vh/` (or `VH_DATA`).
+Overlap flags are suggestions, not errors. A recorded price, visa rule, or other claim is what the video said,
+not verification that it was or still is true.
+
+```sh
+# Create a record without replacing an existing one, then edit the JSON it prints.
+uv run vh memory add cafe-bangkok --title "Café en Bangkok" --url "https://example.com/video"
+
+# Import the public channel's listing metadata without replacing curated records.
+uv run --extra download vh memory import-tiktok 'https://www.tiktok.com/@raul.guillen.h'
+```
+
+The initial set includes 46 videos returned by the public TikTok listing. We used public Spanish captions
+to annotate 23 of those records and used descriptions and hashtags for the rest. Blank creative fields mean
+they weren't verified, not that the video had no jokes or hooks.
+
+Default matching works offline using words and character n-grams. For search by meaning, build the index with
+the optional multilingual embedding model and include FastEmbed on subsequent memory queries. The first build
+downloads the model; it runs locally after that. If it's unavailable, matching falls back to lexical search.
+
+```sh
+uv run --with fastembed vh memory reindex --semantic
+uv run --with fastembed vh memory search "qué hacer en una conexión larga"
+uv run --with fastembed vh memory check projects/bangkok/script.md
+```
+
 ## Use by hand
 
 ```
 uv run vh ingest /Volumes/Insta360 ~/Phone/DCIM --transcribe
 uv run vh new projects/bangkok --style raul --format vertical
+uv run vh memory search "comida curiosa en Bangkok"
 $EDITOR projects/bangkok/script.md
+uv run vh memory check projects/bangkok/script.md
 uv run vh voiceover projects/bangkok --provider elevenlabs
 uv run vh captions projects/bangkok
 uv run vh segments projects/bangkok
