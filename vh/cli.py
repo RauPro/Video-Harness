@@ -363,6 +363,18 @@ def render(
 
 
 @app.command()
+def preview(project: ProjectArg) -> None:
+    """Open a rendered project in Remotion Studio."""
+    from .render import RenderError
+    from .render import preview as run
+
+    try:
+        run(project)
+    except RenderError as e:
+        _fail(str(e))
+
+
+@app.command()
 def still(project: ProjectArg, at: Annotated[float, typer.Option(help="Seconds")] = 0.0) -> None:
     """Render one frame (fast visual check of an overlay/caption)."""
     from .render import still as run

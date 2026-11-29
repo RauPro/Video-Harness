@@ -53,10 +53,12 @@ uv run vh segments projects/bangkok
 uv run vh search "street food night" --orientation vertical
 $EDITOR projects/bangkok/timeline.json
 uv run vh build projects/bangkok          # -> projects/bangkok/out/final.mp4
+uv run vh preview projects/bangkok        # open the rendered project in Remotion Studio
 ```
 
-`uv run vh --help` lists all commands. `cd renderer && npx remotion studio` opens a live preview (with
-`--props <project>/out/props.json` after a render, or a built-in demo of every overlay).
+Run `uv run vh preview <project>` after `vh build` or `vh render`. Studio loads the project's
+`out/props.json` and serves its media from the project directory. To open the built-in overlay demo
+instead, run `cd renderer && npm run studio`. `uv run vh --help` lists all commands.
 
 ## Demo
 
