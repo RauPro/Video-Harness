@@ -59,14 +59,20 @@ def plain_text(words: list[Caption]) -> str:
 _DIRECTION = re.compile(r"\[[^\]]*\]|\([^)]*\bB-?ROLL\b[^)]*\)|<!--.*?-->", re.S | re.I)
 
 
-def narration_from_script(script: str) -> str:
+def narration_from_script(script: str, *, preserve_lines: bool = False) -> str:
     """Spoken text from a script.md: drops headings, [directions], > notes, and HTML comments."""
     lines = []
     for line in _DIRECTION.sub("", script).splitlines():
         s = line.strip()
-        if not s or s.startswith("#") or s.startswith(">") or s.startswith("---"):
+        if not s:
+            if preserve_lines and lines and lines[-1]:
+                lines.append("")
+            continue
+        if s.startswith("#") or s.startswith(">") or s.startswith("---"):
             continue
         lines.append(s.lstrip("-* ").strip())
+    if preserve_lines:
+        return "\n".join(re.sub(r"\s+", " ", line) for line in lines).strip()
     return re.sub(r"\s+", " ", " ".join(lines)).strip()
 
 

@@ -12,9 +12,11 @@ from rich.table import Table
 
 from . import paths
 from .catalog import Catalog
+from .memory_cli import app as memory_app
 from .timeline import CaptionAnchorError
 
 app = typer.Typer(help="Video-Harness: footage -> script -> voice -> timeline -> render -> QA.", no_args_is_help=True)
+app.add_typer(memory_app, name="memory")
 console = Console()
 
 ProjectArg = Annotated[Path, typer.Argument(help="Project directory (contains timeline.json).")]
