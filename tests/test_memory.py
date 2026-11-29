@@ -96,6 +96,24 @@ La policía también se moja
     assert index.check("# Notes only\n> Info to verify")[0] == []
 
 
+def test_check_flags_verbatim_multi_sentence_beats(tmp_path):
+    hook = "¿Te atreves a probar escorpiones? El mercado nocturno abre a medianoche."
+    fact = "El ferry cuesta diez baht. El último barco zarpa al atardecer."
+    directory = tmp_path / "videos"
+    write_record(directory, _video(hook=hook, facts=[fact]))
+    index = MemoryIndex(directory, db_path=tmp_path / "index.db")
+    wrapped_fact = fact.replace(". ", ".\n")
+    draft = (
+        "Hoy viajamos con poco equipaje. "
+        f"{hook}\nPrimero pasamos por el hotel.\n"
+        f"{wrapped_fact}\nPor la mañana visitamos el templo."
+    )
+
+    repeats, _ = index.check(draft)
+
+    assert {(repeat.kind, repeat.draft) for repeat in repeats} == {("hook", hook), ("fact", fact)}
+
+
 def test_semantic_index_and_fallback(tmp_path, monkeypatch):
     directory = tmp_path / "videos"
     db_path = tmp_path / "index.db"

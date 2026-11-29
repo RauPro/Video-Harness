@@ -232,9 +232,16 @@ class MemoryIndex:
         return self._rank(self._scores([query])[0], limit) if query.strip() else []
 
     def check(self, draft: str, *, threshold: float | None = None, limit: int = 5) -> tuple[list[Repeat], list[Match]]:
-        queries = list(dict.fromkeys(_segments(narration_from_script(draft, preserve_lines=True))))
-        if not queries or not self._entries:
+        segments = _segments(narration_from_script(draft, preserve_lines=True))
+        if not segments or not self._entries:
             return [], []
+        stored_lengths = {len(_segments(entry.text)) for entry in self._entries if entry.kind in ("hook", "fact")}
+        windows = (
+            " ".join(segments[start : start + length])
+            for length in sorted(stored_lengths - {0, 1})
+            for start in range(len(segments) - length + 1)
+        )
+        queries = list(dict.fromkeys([*segments, *windows]))
         scores = self._scores(queries)
         threshold = threshold if threshold is not None else (0.82 if self.backend == "semantic" else 0.76)
         repeats = []
