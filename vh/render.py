@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from .catalog import Catalog
@@ -203,9 +204,14 @@ def master_audio(src: Path, out: Path, target: float = -14.0) -> Path:
             m = loudness(out)
             fix = min(target - m["integrated_lufs"], -1 - m["true_peak_db"]) if m else 0.0
             if abs(fix) > 0.3:
-                tmp = out.with_name(out.stem + ".gain" + out.suffix)
-                _encode_audio(out, tmp, f"volume={fix:.2f}dB")
-                tmp.replace(out)
+                fd, name = tempfile.mkstemp(suffix=out.suffix, dir=out.parent)
+                os.close(fd)
+                tmp = Path(name)
+                try:
+                    _encode_audio(out, tmp, f"volume={fix:.2f}dB")
+                    tmp.replace(out)
+                finally:
+                    tmp.unlink(missing_ok=True)
     except FFmpegError:
         shutil.copy2(src, out)
     return out
