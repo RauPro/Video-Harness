@@ -64,7 +64,11 @@ def narration_from_script(script: str, *, preserve_lines: bool = False) -> str:
     lines = []
     for line in _DIRECTION.sub("", script).splitlines():
         s = line.strip()
-        if not s or s.startswith("#") or s.startswith(">") or s.startswith("---"):
+        if not s:
+            if preserve_lines and lines and lines[-1]:
+                lines.append("")
+            continue
+        if s.startswith("#") or s.startswith(">") or s.startswith("---"):
             continue
         lines.append(s.lstrip("-* ").strip())
     if preserve_lines:

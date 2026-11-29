@@ -46,6 +46,7 @@ The agent follows `AGENTS.md` (Claude Code reads it via `CLAUDE.md`) and the ski
 
 Before drafting, search past videos for a similar topic or angle. After drafting, check for likely repeated
 hooks and facts; related videos can also suggest jokes, punchlines and recurring bits worth calling back to.
+In an outline without sentence punctuation, separate beats with blank lines.
 
 ```sh
 uv run vh memory reindex

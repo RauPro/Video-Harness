@@ -123,6 +123,10 @@ def _segments(text: str) -> list[str]:
     return [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", text) if part.strip()]
 
 
+def _sentences(text: str) -> list[str]:
+    return [sentence for paragraph in re.split(r"\n\s*\n", text) for sentence in _segments(" ".join(paragraph.split()))]
+
+
 def _entries(records: Sequence[VideoRecord]) -> list[_Entry]:
     return [
         _Entry(record.id, kind, value)
@@ -215,10 +219,11 @@ class MemoryIndex:
         )
         return hashlib.sha256(payload.encode()).hexdigest()
 
-    def _scores(self, queries: list[str]) -> np.ndarray:
-        if not queries or not self._entries:
-            return np.zeros((len(queries), len(self._entries)))
-        return self._embedder.vectors(queries) @ self._vectors.T
+    def _scores(self, queries: list[str], entry_indices: list[int] | None = None) -> np.ndarray:
+        vectors = self._vectors if entry_indices is None else self._vectors[entry_indices]
+        if not queries or not len(vectors):
+            return np.zeros((len(queries), len(vectors)))
+        return self._embedder.vectors(queries) @ vectors.T
 
     def _rank(self, scores: np.ndarray, limit: int) -> list[Match]:
         by_video: dict[str, float] = {}
@@ -232,24 +237,36 @@ class MemoryIndex:
         return self._rank(self._scores([query])[0], limit) if query.strip() else []
 
     def check(self, draft: str, *, threshold: float | None = None, limit: int = 5) -> tuple[list[Repeat], list[Match]]:
-        segments = _segments(narration_from_script(draft, preserve_lines=True))
-        if not segments or not self._entries:
+        sentences = _sentences(narration_from_script(draft, preserve_lines=True))
+        if not sentences or not self._entries:
             return [], []
-        stored_lengths = {len(_segments(entry.text)) for entry in self._entries if entry.kind in ("hook", "fact")}
-        windows = (
-            " ".join(segments[start : start + length])
-            for length in sorted(stored_lengths - {0, 1})
-            for start in range(len(segments) - length + 1)
-        )
-        queries = list(dict.fromkeys([*segments, *windows]))
-        scores = self._scores(queries)
+        singles = list(dict.fromkeys(sentences))
+        single_scores = self._scores(singles)
+        related_scores = single_scores.max(axis=0)
+        by_sentence_count: dict[int, list[int]] = {}
+        for i, entry in enumerate(self._entries):
+            if entry.kind in ("hook", "fact"):
+                length = len(_sentences(entry.text))
+                if 0 < length <= len(sentences):
+                    by_sentence_count.setdefault(length, []).append(i)
+
         threshold = threshold if threshold is not None else (0.82 if self.backend == "semantic" else 0.76)
         repeats = []
-        for i, entry in enumerate(self._entries):
-            if entry.kind not in ("hook", "fact"):
-                continue
-            best = int(scores[:, i].argmax())
-            score = float(scores[best, i])
-            if score >= threshold:
-                repeats.append(Repeat(self.records[entry.video_id], entry.kind, entry.text, queries[best], score))
-        return sorted(repeats, key=lambda repeat: -repeat.score), self._rank(scores.max(axis=0), limit)
+        for length, indices in by_sentence_count.items():
+            if length == 1:
+                queries, scores = singles, single_scores[:, indices]
+            else:
+                queries = list(
+                    dict.fromkeys(
+                        " ".join(sentences[start : start + length]) for start in range(len(sentences) - length + 1)
+                    )
+                )
+                scores = self._scores(queries, indices)
+                related_scores[indices] = np.maximum(related_scores[indices], scores.max(axis=0))
+            for column, i in enumerate(indices):
+                best = int(scores[:, column].argmax())
+                score = float(scores[best, column])
+                if score >= threshold:
+                    entry = self._entries[i]
+                    repeats.append(Repeat(self.records[entry.video_id], entry.kind, entry.text, queries[best], score))
+        return sorted(repeats, key=lambda repeat: -repeat.score), self._rank(related_scores, limit)

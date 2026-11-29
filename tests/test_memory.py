@@ -84,6 +84,7 @@ def test_check_flags_near_duplicate_script_beats_not_comments(tmp_path):
     repeats, related = index.check(
         """# Título
 Bienvenidos a la guerra de agua más grande del mundo
+
 Las festividades se celebran del 13 al 15 de abril
 <!-- Nota para edición:
 La policía también se moja
@@ -112,6 +113,36 @@ def test_check_flags_verbatim_multi_sentence_beats(tmp_path):
     repeats, _ = index.check(draft)
 
     assert {(repeat.kind, repeat.draft) for repeat in repeats} == {("hook", hook), ("fact", fact)}
+
+
+def test_check_joins_lines_hard_wrapped_inside_sentences(tmp_path):
+    hook = (
+        "Guisamos escorpiones crujientes, grillos picantes y larvas gigantes con chocolate. "
+        "Vendedores nocturnos ofrecen seis dulces exóticos por monedas."
+    )
+    directory = tmp_path / "videos"
+    write_record(directory, _video(hook=hook))
+    index = MemoryIndex(directory, db_path=tmp_path / "index.db")
+
+    repeats, _ = index.check(hook.replace("con chocolate", "con\nchocolate"))
+
+    assert [(repeat.kind, repeat.draft) for repeat in repeats] == [("hook", hook)]
+
+
+def test_check_does_not_combine_sentences_to_match_single_sentence_fact(tmp_path):
+    directory = tmp_path / "videos"
+    write_record(
+        directory,
+        _video(
+            hook="¿Listos para una aventura? Acompáñame a esta laguna.",
+            facts=["El mercado nocturno vende escorpiones crujientes."],
+        ),
+    )
+    index = MemoryIndex(directory, db_path=tmp_path / "index.db")
+
+    repeats, _ = index.check("Los escorpiones son crujientes. El mercado nocturno vende sombreros.")
+
+    assert not repeats
 
 
 def test_semantic_index_and_fallback(tmp_path, monkeypatch):
