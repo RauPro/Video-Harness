@@ -70,9 +70,11 @@ def narration_from_script(script: str) -> str:
     return re.sub(r"\s+", " ", " ".join(lines)).strip()
 
 
-def normalize_word(token: str) -> str:
+def normalize_word(token: str, *, preserve_currency: bool = False) -> str:
     t = unicodedata.normalize("NFKD", token.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
+    if preserve_currency:
+        return "".join(c for c in t if re.fullmatch(r"[\w%]", c) or unicodedata.category(c) == "Sc")
     return re.sub(r"[^\w$%]+", "", t)
 
 

@@ -109,6 +109,22 @@ def test_compile_word_anchor_with_hidden_captions_and_voice_delay(tmp_path):
     assert tl.overlays[1].start.word == "dolares"
 
 
+def test_word_anchor_distinguishes_currencies(tmp_path):
+    (tmp_path / "captions.json").write_text(
+        json.dumps(
+            [
+                {"text": " £300", "startMs": 400, "endMs": 600},
+                {"text": " (€300)!", "startMs": 800, "endMs": 1000},
+            ]
+        )
+    )
+    tl = Timeline(
+        overlays=[{"type": "flash", "start": {"word": word}, "duration": 0.5} for word in ("€300", "£300", "300")]
+    )
+    props = resolve_props(tl, tmp_path)
+    assert [o["start"] for o in props["timeline"]["overlays"]] == [0.8, 0.4, 0.4]
+
+
 @pytest.mark.parametrize(
     ("anchor", "message"),
     [

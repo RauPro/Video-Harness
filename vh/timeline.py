@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import unicodedata
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -318,8 +319,11 @@ def resolve_overlay_starts(tl: Timeline, project: Path, *, words: list[Caption] 
     if words is None:
         words = load_caption_words(tl, project)
     matches: dict[str, list[float]] = {}
+    currency_matches: dict[str, list[float]] = {}
     for word in words:
-        matches.setdefault(normalize_word(word["text"]), []).append(word["startMs"] / 1000)
+        text, start = word["text"], word["startMs"] / 1000
+        matches.setdefault(normalize_word(text), []).append(start)
+        currency_matches.setdefault(normalize_word(text, preserve_currency=True), []).append(start)
     overlays = []
     for i, overlay in enumerate(tl.overlays):
         anchor = overlay.start
@@ -327,8 +331,9 @@ def resolve_overlay_starts(tl: Timeline, project: Path, *, words: list[Caption] 
             overlays.append(overlay)
             continue
         label = f"overlay {i + 1} ({overlay.type}): caption word {anchor.word!r} occurrence {anchor.occurrence}"
-        token = normalize_word(anchor.word)
-        times = matches.get(token, [])
+        has_currency = any(unicodedata.category(c) == "Sc" for c in anchor.word)
+        token = normalize_word(anchor.word, preserve_currency=has_currency)
+        times = (currency_matches if has_currency else matches).get(token, [])
         if not token or len(times) < anchor.occurrence:
             raise CaptionAnchorError(f"{label} not found ({len(times) if token else 0} matches)")
         start = times[anchor.occurrence - 1] + anchor.offset

@@ -65,7 +65,8 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
 
 Anchors use the word's start time in `captions.src` (default `captions.json`), including the
 `voiceover.start` delay if set. They work even when captions aren't shown. Match one word, ignoring
-case, accents, spacing, and punctuation (currency/percent symbols are significant). For repeated
+case, accents, spacing, and punctuation. If the anchor includes a currency symbol, it must match
+the transcript (for example, `€300` won't match `£300`). For repeated
 words, set `"occurrence": 2` for the second match in transcript order (default 1). Set `"offset": -0.1`
 to start a tenth of a second early (default 0). The overlay's `sfx` plays at the same resolved start.
 Set `duration` long enough for the full spoken phrase. `vh validate` and `vh build` reject missing
