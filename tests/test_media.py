@@ -1,10 +1,13 @@
 import wave
 
+import pytest
 from conftest import make_clip, needs_ffmpeg
 
 from vh.catalog import Catalog
 from vh.conform import build_filter, conform
-from vh.ffmpeg import probe
+from vh.ffmpeg import loudness, probe
+from vh.qa import run_qa
+from vh.render import master_audio
 from vh.sfx import LIBRARY
 from vh.sfx import generate as generate_sfx
 from vh.timeline import Reframe, Timeline, VideoClip
@@ -41,3 +44,22 @@ def test_conform_cuts_and_crops(tmp_path):
         info = probe(project / "public" / c.src) if (project / "public" / c.src).exists() else probe(project / c.src)
         assert info.display_size == (1080, 1920)
         assert info.duration >= c.duration
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("audio", ["sine=f=440,volume=-20dB", "anoisesrc=color=pink:amplitude=0.1:seed=1"])
+def test_master_audio_normalizes_clips_shorter_than_loudnorm_window(tmp_path, audio):
+    src = make_clip(tmp_path / "short.mp4", "320x180", seconds=2, audio=audio)
+    out = master_audio(src, tmp_path / "mastered.mp4")
+    assert abs(loudness(out)["integrated_lufs"] + 14) < 1
+    assert abs(probe(out).duration - probe(src).duration) < 0.1
+
+
+@needs_ffmpeg
+def test_qa_fails_too_quiet_video(tmp_path):
+    video = make_clip(tmp_path / "quiet.mp4", "320x180", seconds=3, audio="sine=f=440,volume=-40dB")
+    (tmp_path / "out").mkdir()
+    tl = Timeline(format="horizontal", video=[VideoClip(id="s", source="quiet.mp4", start=0, duration=3)])
+    report = run_qa(tl, video, tmp_path)
+    assert not report["ok"]
+    assert any("too quiet" in i for i in report["issues"])

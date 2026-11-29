@@ -15,7 +15,9 @@ def isolated_data(tmp_path, monkeypatch):
 needs_ffmpeg = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
 
 
-def make_clip(path: Path, size: str = "1280x720", seconds: float = 3, color: str = "testsrc2") -> Path:
+def make_clip(
+    path: Path, size: str = "1280x720", seconds: float = 3, color: str = "testsrc2", audio: str = "sine=f=440"
+) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
@@ -35,7 +37,7 @@ def make_clip(path: Path, size: str = "1280x720", seconds: float = 3, color: str
             "-f",
             "lavfi",
             "-i",
-            "sine=f=440",
+            audio,
             "-shortest",
             "-c:v",
             "libx264",
