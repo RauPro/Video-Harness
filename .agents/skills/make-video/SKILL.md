@@ -20,7 +20,8 @@ description: End-to-end procedure to turn the user's script + footage into a fin
    `voiceover.src` in `timeline.json`. For talking-to-camera, manually choose ranges with `sourceIn`, `duration`
    and native `volume`; no auto-silence removal, talking-head jump-cut generation or automatic caption
    retiming against edited native audio. If needed, supply a separately prepared audio/caption track
-   aligned to the edit; don't mix the same speech twice. Silent POV can skip voice and captions.
+   aligned to the edit; don't mix the same speech twice. A narration-free POV can skip voice and captions,
+   but keep audible ambience, music or SFX and check the mix against [video-qa](../video-qa/SKILL.md).
 6. **Captions.** `vh captions <p>` → `captions.json` (word timings, script spelling) and `phrases.json`.
 7. **Plan shots.** `vh segments <p>` lists phrases and the shot budget. For each beat, `vh search` for footage, open
    contact sheets, pick the best moment (`sourceIn`). Prefer clips with motion; match what the narration says.

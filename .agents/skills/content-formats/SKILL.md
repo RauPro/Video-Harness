@@ -15,7 +15,7 @@ using [script-writing](../script-writing/SKILL.md) for voice and [timeline-autho
 | Price comparison | One item, two price tags | Same unit/date → compare a small basket → note quality/scope → verdict | `kineticText` premise, `infoCard` side-by-side, `priceStamp` anchored to the reveal | 30–55 s |
 | Practical guide | “What you need before X” with real constraint | Audience & date → ordered actions → exception → actionable recap | `kineticText` hook, numbered `listHeader`, `infoCard` for qualifications | 35–60 s |
 | City route | “This is the route I took” over the strongest landmark | Starting point → 2–4 ordered stops → practical ending | `kineticText` hook, `lowerThird` for each place, `listHeader` for route order | 30–60 s |
-| POV/meme | Write the situation over one revealing look | Premise → recognition → cut on reaction; no explanatory tail | `kineticText` premise, optional `emoji`; silence or one hit | 6–15 s |
+| POV/meme | Write the situation over one revealing look | Premise → recognition → cut on reaction; no explanatory tail | `kineticText` premise, optional `emoji`; no narration needed, but keep audible ambience, music, or a hit | 6–15 s |
 | Food challenge | The plate plus the absurd mission | Set challenge/price → show evidence → deadpan reaction → result | `kineticText` title, optional `priceStamp`, `lowerThird` venue | 20–45 s |
 | Airbnb/lodging | Show the view/room before naming the price | Where & for whom → walkthrough → compromise → verdict with rate period | `kineticText` hook, `lowerThird` area, `priceStamp` with per-night/month label | 25–50 s |
 

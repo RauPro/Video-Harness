@@ -15,7 +15,7 @@ package when blocked, not auto-publish or make up inputs.
 | Memory → format | Choose the [content-formats](../content-formats/SKILL.md) card whose payoff is showable. If the topic is broad, narrow to one location, object or comparison you can support. |
 | Format → script | Follow [script-writing](../script-writing/SKILL.md); inventory practical claims and verify, remove or flag each one. Preserve any supplied script unless asked to rewrite it; hold unresolved claims for review. |
 | Script → footage | Follow [footage-search](../footage-search/SKILL.md): search beats, not just topics, open every chosen contact sheet, log the catalog ID and source range for each beat. Follow [insta360](../insta360/SKILL.md) for exported equirect clips; check the static angle in a still. |
-| Footage → timeline | Generate/record voice and caption words if narrated; cut to phrases and anchor spoken prices. Use deliberate sound-off text for silent POV. Follow [timeline-authoring](../timeline-authoring/SKILL.md); save the edit in the project. |
+| Footage → timeline | Generate/record voice and caption words if narrated; cut to phrases and anchor spoken prices. Make a narration-free POV understandable muted, but keep an audible mix for technical QA. Follow [timeline-authoring](../timeline-authoring/SKILL.md); save the edit in the project. |
 | Timeline → build → QA | Run `vh validate <project>` then `vh creative-check <project>`. Fix determinate issues; if only editorial review blockers remain, build at most a clearly labeled review preview. Build the final and run [video-qa](../video-qa/SKILL.md) before READY. |
 | QA → package | Follow [publish-package](../publish-package/SKILL.md). No posting or memory writes for drafts. |
 
@@ -54,7 +54,8 @@ Write `creative.json` next to `timeline.json` and `script.md`:
 }
 ```
 
-Use `"silent"` when the script has directions only. Inventory all practical claims, including those in
+Use `"silent"` when the script has directions only; it describes narration, not the soundtrack.
+Inventory all practical claims, including those in
 overlays/description; use `"review"` when evidence is missing and `[]` only when there are no practical
 claims. Put unresolved editorial issues in `blockers`; log diagnosed repeats by record ID and kind.
 The last three lists are optional. The 2:1 detector uses aspect ratio, so list confirmed flat **shot IDs**

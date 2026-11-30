@@ -37,7 +37,8 @@ Budget roughly 150 Spanish words/minute before pauses: 15 s ≈ 37 words, 30 s �
 Reserve breath and reveal time by drafting under the budget. Start the hook immediately; its first phrase
 should be roughly 4–6 words, with the visual promise inside 2 s. Give a fresh image, turn or laugh about every
 10 s; deliver the promised payoff before a CTA. Time the recorded take, not just the word count.
-A silent POV is allowed: put its premise in the overlay and inspect it muted.
+A POV can skip narration: put its premise in the overlay and inspect it muted. Keep an audible
+mix in the file; fully muted or audio-less exports fail technical QA.
 
 ## script.md template
 
