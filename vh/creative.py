@@ -33,6 +33,7 @@ from .timeline import (
 from .transcribe import narration_from_script
 
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+NARRATION_TAIL = 0.3
 
 
 class ManifestModel(BaseModel):
@@ -213,14 +214,20 @@ def check_project(project: Path) -> list[Finding]:
             findings.append(Finding("safe-zone", "Captions use the bottom TikTok UI zone"))
     if bool(spoken) != (manifest.narration == "spoken"):
         findings.append(Finding("narration", "script.md spoken text does not match the declared narration mode"))
-    if spoken:
+    if spoken and words:
+        caption_end = max(word["endMs"] for word in words) / 1000
+        if caption_end + NARRATION_TAIL > duration + 1 / tl.fps:
+            findings.append(
+                Finding(
+                    "narration-timing", f"Leave {NARRATION_TAIL:g}s after the last caption word at {caption_end:.2f}s"
+                )
+            )
+    elif spoken:
         try:
             timed_end = voice_duration(tl, project)
         except FFmpegError as exc:
             findings.append(Finding("narration-timing", f"Could not measure the voiceover: {exc}"))
         else:
-            if timed_end is None and words:
-                timed_end = max(word["endMs"] for word in words) / 1000
             if timed_end is not None:
                 if timed_end > duration + 1 / tl.fps:
                     findings.append(Finding("narration-timing", f"Narration ends at {timed_end:.2f}s after the cut"))

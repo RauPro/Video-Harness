@@ -126,7 +126,10 @@ def test_preflight_prefers_measured_narration_over_word_estimate(tmp_path, timin
         path = project / "timeline.json"
         tl = json.loads(path.read_text())
         tl["voiceover"] = {"src": "take.mp4"}
+        tl["captions"] = None
+        tl["overlays"] = [overlay for overlay in tl["overlays"] if overlay["type"] != "priceStamp"]
         path.write_text(json.dumps(tl))
+        (project / "captions.json").unlink()
         make_clip(project / "take.mp4", "180x320", seconds=7.5)
     assert not check_project(project)
 
@@ -137,6 +140,24 @@ def test_preflight_prefers_measured_narration_over_word_estimate(tmp_path, timin
         words = json.loads(path.read_text())
         words[-1]["endMs"] = 9000
         path.write_text(json.dumps(words))
+    assert [finding.code for finding in check_project(project)] == ["narration-timing"]
+
+
+@needs_ffmpeg
+def test_preflight_does_not_count_trailing_voiceover_silence(tmp_path):
+    project, _ = prepare_case(tmp_path, "price-comparison")
+    path = project / "timeline.json"
+    tl = json.loads(path.read_text())
+    tl["voiceover"] = {"src": "take.mp4"}
+    path.write_text(json.dumps(tl))
+    make_clip(project / "take.mp4", "180x320", seconds=9, audio="sine=f=440:d=7.4,apad")
+
+    assert not check_project(project)
+
+    path = project / "captions.json"
+    words = json.loads(path.read_text())
+    words[-1]["endMs"] = 7900
+    path.write_text(json.dumps(words))
     assert [finding.code for finding in check_project(project)] == ["narration-timing"]
 
 
