@@ -65,6 +65,22 @@ def test_preflight_detects_bad_timing_layout_and_reframe(tmp_path):
 
 
 @needs_ffmpeg
+def test_preflight_requires_caption_file_when_captions_are_enabled(tmp_path):
+    project, _ = prepare_case(tmp_path, "pov-equirect")
+    path = project / "timeline.json"
+    tl = json.loads(path.read_text())
+    tl["captions"] = {}
+    path.write_text(json.dumps(tl))
+    result = CliRunner().invoke(app, ["creative-check", str(project)], catch_exceptions=False)
+    assert result.exit_code == 2
+    assert "missing-captions:" in result.output and "captions.json" in result.output
+
+    tl["captions"]["preset"] = "none"
+    path.write_text(json.dumps(tl))
+    assert not check_project(project)
+
+
+@needs_ffmpeg
 def test_preflight_requires_a_word_anchor_for_spoken_price(tmp_path):
     project, _ = prepare_case(tmp_path, "price-comparison")
     path = project / "timeline.json"

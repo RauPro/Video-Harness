@@ -18,8 +18,9 @@ from .ffmpeg import FFmpegError, ProbeInfo, probe
 from .ingest import IMAGE_EXTS
 from .memory import MemoryIndex, index_path, records_dir
 from .qa import safe_zone_warnings
+from .render import shows_captions
 from .styles import load_theme
-from .timeline import Timeline, WordAnchor, lint_errors, load_timeline, resolve_overlay_starts
+from .timeline import Timeline, WordAnchor, lint_errors, load_caption_words, load_timeline, resolve_overlay_starts
 from .transcribe import narration_from_script
 
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -165,9 +166,16 @@ def check_project(project: Path) -> list[Finding]:
     spoken = narration_from_script(script)
     tl = load_timeline(project / "timeline.json")
     theme = load_theme(tl.style)
-    resolved = resolve_overlay_starts(tl, project)
+    show = shows_captions(tl, theme)
+    findings = []
+    try:
+        words = load_caption_words(tl, project, required=show)
+    except FileNotFoundError as exc:
+        words = []
+        findings.append(Finding("missing-captions", f"{exc.args[0]} is required when captions are enabled"))
+    resolved = resolve_overlay_starts(tl, project, words=words)
     duration = resolved.computed_duration()
-    findings = [Finding("timeline", error) for error in lint_errors(resolved)]
+    findings.extend(Finding("timeline", error) for error in lint_errors(resolved))
     findings.extend(Finding("editorial-review", reason) for reason in manifest.blockers)
     findings.extend(_source_findings(tl, project, manifest.flat_2to1))
     has_hook = any(
@@ -185,7 +193,7 @@ def check_project(project: Path) -> list[Finding]:
     if tl.video and duration / len(tl.video) > theme["pacing"]["avgShotSeconds"]:
         findings.append(Finding("avg-pacing", "Average shot exceeds the style target; inspect rhythm", blocking=False))
     findings.extend(Finding("safe-zone", warning) for warning in safe_zone_warnings(resolved))
-    if tl.format == "vertical" and tl.captions and (tl.captions.preset or theme["captions"]["preset"]) != "none":
+    if tl.format == "vertical" and tl.captions and show:
         if (tl.captions.position or theme["captions"]["position"]) == "bottom":
             findings.append(Finding("safe-zone", "Captions use the bottom TikTok UI zone"))
     if bool(spoken) != (manifest.narration == "spoken"):

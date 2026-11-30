@@ -37,9 +37,13 @@ def _sfx_src(project: Path, name: str) -> str:
     return name
 
 
+def shows_captions(tl: Timeline, theme: dict) -> bool:
+    return tl.captions is not None and (tl.captions.preset or theme["captions"]["preset"]) != "none"
+
+
 def _render_inputs(tl: Timeline, project: Path) -> tuple[Timeline, dict, list[dict], bool]:
     theme = load_theme(tl.style)
-    show = tl.captions is not None and (tl.captions.preset or theme["captions"]["preset"]) != "none"
+    show = shows_captions(tl, theme)
     try:
         words = load_caption_words(tl, project, required=show)
     except FileNotFoundError as e:

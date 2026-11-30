@@ -23,6 +23,8 @@ description: End-to-end procedure to turn the user's script + footage into a fin
    aligned to the edit; don't mix the same speech twice. A narration-free POV can skip voice and captions,
    but keep audible ambience, music or SFX and check the mix against [video-qa](../video-qa/SKILL.md).
 6. **Captions.** `vh captions <p>` → `captions.json` (word timings, script spelling) and `phrases.json`.
+   If skipping captions, set `"captions": null` in the timeline; new projects enable captions by default.
+   Any word-anchored overlay still needs word timings.
 7. **Plan shots.** `vh segments <p>` lists phrases and the shot budget. For each beat, `vh search` for footage, open
    contact sheets, pick the best moment (`sourceIn`). Prefer clips with motion; match what the narration says.
 8. **Timeline.** Use [timeline-authoring](../timeline-authoring/SKILL.md), [creator-styles](../creator-styles/SKILL.md) and [insta360](../insta360/SKILL.md) as needed. Run `vh validate <p>`
