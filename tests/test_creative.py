@@ -65,6 +65,17 @@ def test_preflight_detects_bad_timing_layout_and_reframe(tmp_path):
 
 
 @needs_ffmpeg
+@pytest.mark.parametrize(("length", "expected"), [(0.7, []), (0.6999, ["hook"])])
+def test_preflight_hook_minimum_allows_only_rounding_noise(tmp_path, length, expected):
+    project, _ = prepare_case(tmp_path, "pov-equirect")
+    path = project / "timeline.json"
+    tl = json.loads(path.read_text())
+    tl["overlays"][0].update(start=0.6, duration=length)
+    path.write_text(json.dumps(tl))
+    assert [finding.code for finding in check_project(project)] == expected
+
+
+@needs_ffmpeg
 def test_preflight_requires_caption_file_when_captions_are_enabled(tmp_path):
     project, _ = prepare_case(tmp_path, "pov-equirect")
     path = project / "timeline.json"

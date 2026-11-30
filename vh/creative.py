@@ -196,7 +196,7 @@ def check_project(project: Path) -> list[Finding]:
     has_hook = any(
         overlay.type in ("kineticText", "priceStamp", "questionCard")
         and (getattr(overlay, "text", "") or getattr(overlay, "amount", "")).strip()
-        and min(overlay.end, duration, 2) - overlay.start >= 0.7
+        and min(overlay.end, duration, 2) - overlay.start >= 0.7 - 1e-9
         for overlay in resolved.overlays
     )
     if not has_hook:
