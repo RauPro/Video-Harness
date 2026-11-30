@@ -139,22 +139,25 @@ def _atempo(speed: float) -> str:
     return ",".join(parts)
 
 
-def conform_insert(ov: ImageInsert, project: Path, catalog: Catalog) -> None:
-    """Resolve an insert's `src` into `media` (project-relative). `src` is never rewritten."""
-    if (
+def resolve_insert_source(ov: ImageInsert, project: Path, catalog: Catalog) -> tuple[Path, bool]:
+    local = project / ov.src
+    direct = (
         not ov.src.startswith("c_")
         and not Path(ov.src).is_absolute()
-        and (project / ov.src).resolve().is_relative_to(project.resolve())
-    ):
-        if not (project / ov.src).exists():
-            raise FileNotFoundError(f"imageInsert src not found: {ov.src}")
+        and local.resolve().is_relative_to(project.resolve())
+    )
+    src = local if direct else (project / catalog.resolve(ov.src)).resolve()
+    if not src.is_file():
+        raise FileNotFoundError(f"imageInsert src not found: {ov.src}")
+    return src, direct
+
+
+def conform_insert(ov: ImageInsert, project: Path, catalog: Catalog) -> None:
+    """Resolve an insert's `src` into `media` (project-relative). `src` is never rewritten."""
+    src, direct = resolve_insert_source(ov, project, catalog)
+    if direct:
         ov.media = ov.mediaSrc = ov.src
         return
-    src = catalog.resolve(ov.src)
-    if not src.is_absolute():
-        src = (project / src).resolve()
-    if not src.exists():
-        raise FileNotFoundError(f"imageInsert src not found: {src}")
     st = src.stat()
     is_image = src.suffix.lower() in IMAGE_EXTS - {".heic"}
     key = f"{src}|{st.st_size}|{st.st_mtime}" + ("" if is_image else f"|{ov.duration:.3f}")

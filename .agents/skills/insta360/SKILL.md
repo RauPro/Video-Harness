@@ -22,6 +22,8 @@ Reframe a shot:
 - `yaw`: degrees left(-)/right(+) from the camera's forward. Estimate from the contact sheet: x position
   `p` (0-1) across the frame → `yaw ≈ (p - 0.5) * 360`.
 - `pitch`: up(+)/down(-). Selfie-stick shots often look best at pitch -5 to -15.
-- `fov`: 80-110 natural, 120-150 "tiny planet"-ish wide.
+- `fov`: 80-110 natural, 120-150 deliberately distorted/wide (not a tiny-planet projection).
 - Check the angle cheaply: `vh conform <p>` then `vh still <p> --at <shot start + 0.5>`.
+- Reframe is static per shot. Split at a cut for a new angle, or export a keyframed flat shot from Studio.
+  Inspect the entrance and end when the subject moves; reject a shot if no static crop keeps it readable.
 - 5.7K/8K equirect decodes slowly; conform runs once per shot and is cached.

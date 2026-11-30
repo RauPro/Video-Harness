@@ -11,9 +11,13 @@ can `extends` another style. Set `"style"` in `timeline.json`. `vh styles` lists
 Pacing below was measured from reference videos with `vh analyze-ref` (average shot length).
 
 ## raul (default)
-Spanish travel/Thailand. Eric's caption punch + Luisito's lower-thirds and reveals + Sam's list headers.
-3-word bold-pop captions, center. ~2.4 s shots. Hook: `kineticText` xl + strongest shot. Beats: `listHeader`.
-Prices: `priceStamp` badge, `cash` SFX. End: `comingUp` or follow CTA.
+Salvadoran deadpan over firsthand travel evidence: Bangkok, a frustrating cabin, or Buffet Destroyer at
+work. Use [script-writing](../script-writing/SKILL.md); a specific inconvenience and a dry reaction beat a glossy generic montage.
+Open with the strongest evidence and a short xl `kineticText` or clear price. Centered three-word bold-pop
+captions carry the voice; move the supporting title out of their way. Plan ~2.4 s shots with a 5 s budget
+per shot. Use `listHeader` for order, `lowerThird` for new places and `priceStamp` with `cash` for a real reveal.
+Keep most cuts plain. Use `scratch` for a reversal or silence for the 🍷🗿 reaction; don't add a meme hit
+or follow CTA to every line. If using an actual meme audio clip, clear rights; built-ins are not those clips.
 
 ## eric-struk
 Fast travel-hack/review shorts (~2.2 s shots on Shorts, ~2.35 s long-form). 1-2 word ALL-CAPS captions with

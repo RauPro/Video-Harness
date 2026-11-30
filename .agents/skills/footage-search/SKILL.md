@@ -18,7 +18,7 @@ vh stats
 Per clip it stores: duration, size, fps, codec, orientation (`vertical|horizontal|square|equirect`), audio,
 creation date, GPS location, device, scene-change times, a thumbnail and a contact sheet. Insta360 `.lrv`/`.thm`
 proxies are skipped. Raw `.insv` files are indexed but must be exported from Insta360 Studio before use
-(see `insta360`).
+(see [insta360](../insta360/SKILL.md)).
 
 ## Find
 
@@ -41,5 +41,11 @@ vh describe <id> --text "Street food stall at night, vendor flipping pad thai, n
 
 Describe clips as you look at them, even ones you don't use; it pays off across videos. For big disks, describe
 in batches (`--undescribed --limit 50`), prioritizing recent folders or the trip the video is about.
+
+Use lowercase, hyphenated tags across four axes: place (`bangkok`), subject (`street-food`), action
+(`vendor-flips-noodles`) and composition (`close-up`, `establishing`, `reaction`). Include aliases in the
+description if they're useful for search. As a curation convention, 0 = unscored, 1 = unusable,
+2 = backup only, 3 = usable B-roll, 4 = clear supporting evidence, 5 = hook/payoff quality. Ratings
+describe the actual clip, not whether a promised shot is available.
 
 Use the clip id (`c_...`) as `source` in the timeline; `vh conform` resolves it to the file.

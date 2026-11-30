@@ -31,6 +31,11 @@ Use the skills in `.agents/skills/` (also linked as `.claude/skills/`):
 | `creator-styles` | Picking/applying a style (`raul`, `eric-struk`, `luisito`, `sam-tyler`) or adding one. |
 | `video-qa` | After every render: read `out/qa.json`, look at frames, fix, re-render. |
 | `insta360` | Any 360 footage (reframing, exports). |
+| `creative-memory` | Search past videos, review repeats and callbacks, and register published work. |
+| `content-formats` | Pick a recurring Raúl format whose payoff the footage can support. |
+| `script-writing` | Write in Raúl's voice and distinguish jokes from facts to verify. |
+| `publish-package` | Review creative quality and prepare title, description, tags and handoff. |
+| `auto-production` | Run an unattended brief-to-package workflow from the Insta360 library. |
 
 ## Rules
 

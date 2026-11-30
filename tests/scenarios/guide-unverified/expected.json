@@ -1,0 +1,8 @@
+{
+  "sources": {
+    "sample.mp4": "180x320"
+  },
+  "findings": [
+    "fact-review"
+  ]
+}

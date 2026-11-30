@@ -8,7 +8,7 @@ description: Verify a vh render (out/qa.json, contact sheet, overlay frames) and
 `vh build` ends with `vh qa`; run `vh qa <project>` again after any re-render. It writes `out/qa.json`,
 `out/qa/sheet.jpg` (frames across the video) and `out/qa/overlay_<type>_<t>.jpg` (one frame per overlay).
 
-Checks: resolution, duration vs timeline/voice, integrated loudness (-14 LUFS ±1) and true peak (≤ -1 dBTP),
+Checks: resolution, duration vs timeline/voice, integrated loudness (-14 LUFS ±2) and true peak (warning above -0.5 dBTP),
 missing audio, black segments, text in the vertical-video UI zones (bottom 18%, right 12%).
 
 Then **look** at the images. Checklist:
@@ -21,4 +21,7 @@ Then **look** at the images. Checklist:
 - Horizontal sources in vertical use `fit: blur` or a deliberate crop (`zoom.focusX`) that keeps the subject.
 
 Fix in `timeline.json`, then `vh conform` (only changed shots are redone) and `vh render`. For a single
-overlay, `vh still <p> --at <s>` is enough. Report anything you couldn't verify (e.g. facts in the script).
+overlay, `vh still <p> --at <s>` is enough. A technical OK is not creative sign-off. Use the
+[publish-package](../publish-package/SKILL.md) checklist; watch muted for the two-second promise, then with sound for timing, punchline
+and payoff. Confirm the script, overlay and description claim the same thing, and send unresolved items to
+REVIEW. Check the 360 subject and horizon on rendered frames, not only the flat contact sheet.

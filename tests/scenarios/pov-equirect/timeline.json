@@ -1,0 +1,64 @@
+{
+  "style": "raul",
+  "format": "vertical",
+  "fps": 24,
+  "video": [
+    {
+      "id": "front",
+      "source": "sphere.mp4",
+      "start": 0,
+      "duration": 2.4,
+      "volume": 1,
+      "reframe": {
+        "yaw": 0,
+        "pitch": -8,
+        "roll": 0,
+        "fov": 95
+      }
+    },
+    {
+      "id": "reverse",
+      "source": "sphere.mp4",
+      "start": 2.4,
+      "duration": 2.4,
+      "volume": 1,
+      "reframe": {
+        "yaw": 155,
+        "pitch": -4,
+        "roll": 0,
+        "fov": 85
+      }
+    },
+    {
+      "id": "hold",
+      "source": "sphere.mp4",
+      "start": 4.8,
+      "duration": 2.4,
+      "volume": 1,
+      "sourceIn": 0.5,
+      "reframe": {
+        "yaw": 155,
+        "pitch": -4,
+        "roll": 0,
+        "fov": 75
+      }
+    }
+  ],
+  "overlays": [
+    {
+      "type": "kineticText",
+      "start": 0,
+      "duration": 1.8,
+      "text": "POV: nadie me vio",
+      "position": "upper"
+    },
+    {
+      "type": "kineticText",
+      "start": 2.4,
+      "duration": 2.1,
+      "text": "La cámara:",
+      "position": "upper",
+      "sfx": "scratch"
+    }
+  ]
+}
