@@ -81,6 +81,22 @@ def test_preflight_requires_caption_file_when_captions_are_enabled(tmp_path):
 
 
 @needs_ffmpeg
+@pytest.mark.parametrize("missing_src", ["missing.jpg", "c_missing"])
+def test_preflight_checks_insert_source_using_build_resolution(tmp_path, missing_src):
+    project, _ = prepare_case(tmp_path, "pov-equirect")
+    path = project / "timeline.json"
+    tl = json.loads(path.read_text())
+    insert = {"type": "imageInsert", "start": 4, "duration": 1, "src": missing_src}
+    tl["overlays"].append(insert)
+    path.write_text(json.dumps(tl))
+    assert [finding.code for finding in check_project(project)] == ["missing-insert"]
+
+    insert["src"] = "sphere.mp4"
+    path.write_text(json.dumps(tl))
+    assert not check_project(project)
+
+
+@needs_ffmpeg
 def test_preflight_requires_a_word_anchor_for_spoken_price(tmp_path):
     project, _ = prepare_case(tmp_path, "price-comparison")
     path = project / "timeline.json"

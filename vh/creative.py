@@ -14,13 +14,22 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from .catalog import Catalog
+from .conform import resolve_insert_source
 from .ffmpeg import FFmpegError, ProbeInfo, probe
 from .ingest import IMAGE_EXTS
 from .memory import MemoryIndex, index_path, records_dir
 from .qa import safe_zone_warnings
 from .render import shows_captions
 from .styles import load_theme
-from .timeline import Timeline, WordAnchor, lint_errors, load_caption_words, load_timeline, resolve_overlay_starts
+from .timeline import (
+    ImageInsert,
+    Timeline,
+    WordAnchor,
+    lint_errors,
+    load_caption_words,
+    load_timeline,
+    resolve_overlay_starts,
+)
 from .transcribe import narration_from_script
 
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -157,6 +166,12 @@ def _source_findings(tl: Timeline, project: Path, flat_2to1: list[str]) -> list[
                 findings.append(Finding("reframe", f"{clip.id}: a 2:1 video needs a reframe or confirmed flat framing"))
             elif clip.reframe is not None and info.orientation != "equirect":
                 findings.append(Finding("reframe", f"{clip.id}: reframe expects an exported 2:1 video"))
+        for overlay in tl.overlays:
+            if isinstance(overlay, ImageInsert):
+                try:
+                    resolve_insert_source(overlay, project, catalog)
+                except (KeyError, FileNotFoundError):
+                    findings.append(Finding("missing-insert", f"imageInsert source {overlay.src!r} is unavailable"))
     return findings
 
 
