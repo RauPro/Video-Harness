@@ -107,6 +107,40 @@ def test_preflight_requires_a_word_anchor_for_spoken_price(tmp_path):
 
 
 @needs_ffmpeg
+@pytest.mark.parametrize("timing", ["captions", "voiceover"])
+def test_preflight_prefers_measured_narration_over_word_estimate(tmp_path, timing):
+    project, _ = prepare_case(tmp_path, "price-comparison")
+    (project / "script.md").write_text("Corto donde termina la prueba. " * 5)
+    if timing == "voiceover":
+        path = project / "timeline.json"
+        tl = json.loads(path.read_text())
+        tl["voiceover"] = {"src": "take.mp4"}
+        path.write_text(json.dumps(tl))
+        make_clip(project / "take.mp4", "180x320", seconds=7.5)
+    assert not check_project(project)
+
+    if timing == "voiceover":
+        make_clip(project / "take.mp4", "180x320", seconds=9)
+    else:
+        path = project / "captions.json"
+        words = json.loads(path.read_text())
+        words[-1]["endMs"] = 9000
+        path.write_text(json.dumps(words))
+    assert [finding.code for finding in check_project(project)] == ["narration-timing"]
+
+
+@needs_ffmpeg
+def test_preflight_uses_word_budget_for_untimed_drafts(tmp_path):
+    project, _ = prepare_case(tmp_path, "pov-equirect")
+    (project / "script.md").write_text("Corto donde termina la prueba. " * 5)
+    path = project / "creative.json"
+    manifest = json.loads(path.read_text())
+    manifest["narration"] = "spoken"
+    path.write_text(json.dumps(manifest))
+    assert [finding.code for finding in check_project(project)] == ["word-budget"]
+
+
+@needs_ffmpeg
 def test_preflight_accepts_documented_callback(tmp_path):
     project, _ = prepare_case(tmp_path, "airline-repeated")
     path = project / "creative.json"

@@ -19,7 +19,7 @@ from .ffmpeg import FFmpegError, ProbeInfo, probe
 from .ingest import IMAGE_EXTS
 from .memory import MemoryIndex, index_path, records_dir
 from .qa import safe_zone_warnings
-from .render import shows_captions
+from .render import shows_captions, voice_duration
 from .styles import load_theme
 from .timeline import (
     ImageInsert,
@@ -213,8 +213,21 @@ def check_project(project: Path) -> list[Finding]:
             findings.append(Finding("safe-zone", "Captions use the bottom TikTok UI zone"))
     if bool(spoken) != (manifest.narration == "spoken"):
         findings.append(Finding("narration", "script.md spoken text does not match the declared narration mode"))
-    if len(spoken.split()) > math.ceil(duration * 150 / 60):
-        findings.append(Finding("word-budget", "Draft exceeds 150 words/minute; time the take and trim or extend"))
+    if spoken:
+        try:
+            timed_end = voice_duration(tl, project)
+        except FFmpegError as exc:
+            findings.append(Finding("narration-timing", f"Could not measure the voiceover: {exc}"))
+        else:
+            if timed_end is None and words:
+                timed_end = max(word["endMs"] for word in words) / 1000
+            if timed_end is not None:
+                if timed_end > duration + 1 / tl.fps:
+                    findings.append(Finding("narration-timing", f"Narration ends at {timed_end:.2f}s after the cut"))
+            elif len(spoken.split()) > math.ceil(duration * 150 / 60):
+                findings.append(
+                    Finding("word-budget", "Draft exceeds 150 words/minute; time the take and trim or extend")
+                )
     if manifest.narration == "spoken":
         for overlay in tl.overlays:
             if overlay.type == "priceStamp" and not isinstance(overlay.start, WordAnchor):
