@@ -29,7 +29,8 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
 
 ## Shots (`video[]`)
 
-- Shots must tile the timeline: no gaps, no overlaps (`vh validate` warns). Last shot ends at voice end + ~0.3 s.
+- Shots must tile the timeline: no gaps, no overlaps (`vh validate` rejects them beyond a frame).
+  For narration, aim for the last shot to end ~0.3 s after the voice.
 - `source`: catalog id `c_...` or a path (relative to the project or absolute). `sourceIn`: where in the source.
 - `fit`: `cover` (crop to fill; default), `blur` (horizontal clip in vertical video: sharp center over blurred
   fill), `contain` (letterbox).
@@ -37,8 +38,9 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
   punch at t seconds into the shot (`punchScale`), use on emphasized words.
 - `transitionIn.type`: `cut` (default) | `whip` | `slide` | `zoom` | `flash` | `fade` | `glitch`. Use sparingly
   (every 3-5 cuts, at beat changes) and pair with an SFX (`whoosh` for whip/slide, `glitch` for glitch).
-- `speed`: 0.25-4. `volume`: natural sound level (0 mutes; keep 0.2-0.5 under voice for ambience).
-- `grade`: `none|warm|cool|vivid|bw|film`. `reframe`: 360 footage only (see `insta360`).
+- `speed`: greater than 0.1 through 8; keep intelligible. `volume`: natural sound level (0 mutes; keep
+  0.2-0.5 under voice for ambience).
+- `grade`: `none|warm|cool|vivid|bw|film`. `reframe`: 360 footage only (see [insta360](../insta360/SKILL.md)).
 
 ## Overlays (`overlays[]`), all with `start`, `duration`, optional `sfx`
 
@@ -73,14 +75,13 @@ Set `duration` long enough for the full spoken phrase. `vh validate` and `vh bui
 transcripts, unmatched words or occurrences, and starts before zero.
 
 `position`: `top|upper|center|lower|bottom`. Keep text out of the bottom 18% and right 12% on vertical
-(TikTok UI); `vh qa` checks it. Captions step aside automatically under centered `priceStamp`/`kineticText`/
+(TikTok UI); inspect the QA frames for actual text bounds. Captions step aside automatically under centered `priceStamp`/`kineticText`/
 `infoCard` and under `questionCard`; use `captions.hideDuring: [[a,b]]` for other cases.
 
 ## Audio
 
 - SFX `src`: built-in (`vh sfx`: whoosh, swish, pop, click, ding, cash, riser, boom, glitch, typing, shutter,
-  scratch) or a file in the project. Every overlay entrance and accent transition should have one; keep volume
-  0.4-0.7.
+  scratch) or a file in the project. Use hits for emphasis, not every entrance; keep volume 0.4-0.7.
 - Music: `src`, `volume`, `duckTo` (level under speech), `fadeIn`, `fadeOut`, `sourceIn`. Ducking follows the
   caption word timings. Use music the user owns or royalty-free; TikTok/YouTube library audio can't be embedded.
 - Final mix is normalized to -14 LUFS / -1 dBTP.
@@ -90,3 +91,8 @@ transcripts, unmatched words or occurrences, and starts before zero.
 Take `phrases.json`. One shot per phrase, split long phrases to meet the style's `avgShotSeconds`. Anchor overlays
 to the caption word they illustrate (e.g. start a price stamp on the number word). Punch-in on the
 stressed word. Start the next shot ~0-2 frames before the phrase so the cut lands with the word.
+
+For a price comparison in [content-formats](../content-formats/SKILL.md), open on the item with upper `kineticText`, anchor
+`priceStamp` to the spoken number and only then show the `infoCard` with comparable units.
+For deadpan humor, hold the look for a beat after the setup; hard cut to the contrast or to silence rather
+than spending the punchline on a transition. See the synthetic edit in `tests/scenarios/price-comparison/`.

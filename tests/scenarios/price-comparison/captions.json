@@ -1,0 +1,77 @@
+[
+  {
+    "text": "¿Mismo",
+    "startMs": 90,
+    "endMs": 370
+  },
+  {
+    "text": "snack,",
+    "startMs": 380,
+    "endMs": 590
+  },
+  {
+    "text": "doble",
+    "startMs": 640,
+    "endMs": 820
+  },
+  {
+    "text": "precio?",
+    "startMs": 850,
+    "endMs": 1220
+  },
+  {
+    "text": "Aquí,",
+    "startMs": 2010,
+    "endMs": 2330
+  },
+  {
+    "text": "veinte",
+    "startMs": 2533,
+    "endMs": 2780
+  },
+  {
+    "text": "baht.",
+    "startMs": 2830,
+    "endMs": 3100
+  },
+  {
+    "text": "Allá,",
+    "startMs": 3490,
+    "endMs": 3750
+  },
+  {
+    "text": "cuarenta.",
+    "startMs": 3970,
+    "endMs": 4500
+  },
+  {
+    "text": "Banda,",
+    "startMs": 5700,
+    "endMs": 5960
+  },
+  {
+    "text": "hoy",
+    "startMs": 6000,
+    "endMs": 6160
+  },
+  {
+    "text": "sí",
+    "startMs": 6200,
+    "endMs": 6310
+  },
+  {
+    "text": "leí",
+    "startMs": 6330,
+    "endMs": 6530
+  },
+  {
+    "text": "la",
+    "startMs": 6540,
+    "endMs": 6700
+  },
+  {
+    "text": "etiqueta.",
+    "startMs": 6750,
+    "endMs": 7390
+  }
+]

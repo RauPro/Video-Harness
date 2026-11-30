@@ -1,0 +1,43 @@
+{
+  "style": "raul",
+  "format": "vertical",
+  "fps": 24,
+  "video": [
+    {
+      "id": "arrival",
+      "source": "sample.mp4",
+      "start": 0,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "room-view",
+      "source": "missing-view.mp4",
+      "start": 2,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "reaction",
+      "source": "sample.mp4",
+      "start": 4,
+      "duration": 2,
+      "volume": 0.35
+    }
+  ],
+  "overlays": [
+    {
+      "type": "kineticText",
+      "start": 0,
+      "duration": 1.8,
+      "text": "¿Y la vista, banda?",
+      "position": "upper"
+    },
+    {
+      "type": "lowerThird",
+      "start": 2,
+      "duration": 1.5,
+      "title": "Vista por confirmar"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "style": "raul",
+  "format": "vertical",
+  "fps": 24,
+  "video": [
+    {
+      "id": "a0",
+      "source": "sample.mp4",
+      "start": 0,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "a1",
+      "source": "sample.mp4",
+      "start": 2,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "a2",
+      "source": "sample.mp4",
+      "start": 4,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "a3",
+      "source": "sample.mp4",
+      "start": 6,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "a4",
+      "source": "sample.mp4",
+      "start": 8,
+      "duration": 2,
+      "volume": 0.35
+    }
+  ],
+  "overlays": [
+    {
+      "type": "kineticText",
+      "start": 0,
+      "duration": 1.8,
+      "text": "¿Todo roto otra vez?",
+      "position": "upper"
+    }
+  ]
+}

@@ -31,6 +31,23 @@ def _x_extent(o) -> list[float]:
     return [x]
 
 
+def safe_zone_warnings(tl: Timeline) -> list[str]:
+    warnings: list[str] = []
+    if tl.format != "vertical":
+        return warnings
+    for o in tl.overlays:
+        if getattr(o, "position", None) == "bottom":
+            warnings.append(f"{o.type}@{o.start:.1f}s is in the bottom TikTok UI zone; use 'lower' or higher")
+        y = getattr(o, "y", None)
+        if y is not None and y > 1 - TIKTOK_UI_BOTTOM:
+            warnings.append(f"{o.type}@{o.start:.1f}s at y={y} sits under the TikTok UI")
+        for px in _x_extent(o):
+            if px > 1 - TIKTOK_UI_RIGHT:
+                warnings.append(f"{o.type}@{o.start:.1f}s reaches x={px:.2f}, under the TikTok right-side buttons")
+                break
+    return warnings
+
+
 def run_qa(tl: Timeline, video: Path, project: Path, voice_duration: float | None = None) -> dict:
     tl = resolve_overlay_starts(tl, project)
     info = probe(video)
@@ -57,17 +74,7 @@ def run_qa(tl: Timeline, video: Path, project: Path, voice_duration: float | Non
     blacks = [b for b in black_segments(video) if b[1] - b[0] > 0.3]
     if blacks:
         issues.append(f"black frames at {[(round(a, 2), round(b, 2)) for a, b in blacks]}")
-    if tl.format == "vertical":
-        for o in tl.overlays:
-            if getattr(o, "position", None) == "bottom":
-                warnings.append(f"{o.type}@{o.start:.1f}s is in the bottom TikTok UI zone; use 'lower' or higher")
-            y = getattr(o, "y", None)
-            if y is not None and y > 1 - TIKTOK_UI_BOTTOM:
-                warnings.append(f"{o.type}@{o.start:.1f}s at y={y} sits under the TikTok UI")
-            for px in _x_extent(o):
-                if px > 1 - TIKTOK_UI_RIGHT:
-                    warnings.append(f"{o.type}@{o.start:.1f}s reaches x={px:.2f}, under the TikTok right-side buttons")
-                    break
+    warnings.extend(safe_zone_warnings(tl))
     qa_dir = project / "out" / "qa"
     sheet = contact_sheet(video, qa_dir / "sheet.jpg", duration=info.duration, cols=6, rows=4, width=240)
     frames = []

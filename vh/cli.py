@@ -336,6 +336,23 @@ def validate(project: ProjectArg) -> None:
     )
 
 
+@app.command("creative-check")
+def creative_check(project: ProjectArg) -> None:
+    """Run the creative preflight for an agent-authored short-form project."""
+    from .creative import check_project
+
+    try:
+        findings = check_project(project)
+    except (OSError, ValueError, KeyError) as e:
+        _fail(str(e))
+    for finding in findings:
+        typer.echo(f"{finding.code}: {finding.message}")
+    if any(finding.blocking for finding in findings):
+        typer.echo("REVIEW — resolve blockers before publishing")
+        raise typer.Exit(2)
+    typer.echo("Creative preflight clear — rendered editorial review still required")
+
+
 @app.command()
 def conform(project: ProjectArg, workers: int = 3, force: bool = False) -> None:
     """Cut, reframe and normalize every shot into project/media/."""

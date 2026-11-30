@@ -1,0 +1,74 @@
+{
+  "style": "raul",
+  "format": "vertical",
+  "fps": 24,
+  "video": [
+    {
+      "id": "a",
+      "source": "sample.mp4",
+      "start": 0,
+      "duration": 2,
+      "volume": 1
+    },
+    {
+      "id": "b",
+      "source": "contrast.mp4",
+      "start": 2,
+      "duration": 2,
+      "volume": 1
+    },
+    {
+      "id": "c",
+      "source": "sample.mp4",
+      "start": 4,
+      "duration": 2,
+      "volume": 1,
+      "sourceIn": 1
+    },
+    {
+      "id": "d",
+      "source": "contrast.mp4",
+      "start": 6,
+      "duration": 2,
+      "volume": 1,
+      "sourceIn": 1
+    }
+  ],
+  "overlays": [
+    {
+      "type": "kineticText",
+      "start": 0,
+      "duration": 1.8,
+      "text": "¿Mismo snack, doble precio?",
+      "position": "upper"
+    },
+    {
+      "type": "priceStamp",
+      "start": {
+        "word": "veinte"
+      },
+      "duration": 1.1,
+      "amount": "20 THB",
+      "label": "por bolsa",
+      "sfx": "cash"
+    },
+    {
+      "type": "infoCard",
+      "start": 4,
+      "duration": 3,
+      "title": "POR BOLSA",
+      "rows": [
+        {
+          "left": "Aquí",
+          "right": "20 THB"
+        },
+        {
+          "left": "Allá",
+          "right": "40 THB"
+        }
+      ],
+      "position": "upper"
+    }
+  ],
+  "captions": {}
+}

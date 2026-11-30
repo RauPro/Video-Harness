@@ -1,0 +1,51 @@
+{
+  "style": "raul",
+  "format": "vertical",
+  "fps": 24,
+  "video": [
+    {
+      "id": "a",
+      "source": "sample.mp4",
+      "start": 0,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "b",
+      "source": "sample.mp4",
+      "start": 2,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "c",
+      "source": "sample.mp4",
+      "start": 4,
+      "duration": 2,
+      "volume": 0.35
+    },
+    {
+      "id": "d",
+      "source": "sample.mp4",
+      "start": 6,
+      "duration": 2,
+      "volume": 0.35
+    }
+  ],
+  "overlays": [
+    {
+      "type": "kineticText",
+      "start": 0,
+      "duration": 1.8,
+      "text": "¿Ya revisaste tu entrada?",
+      "position": "upper"
+    },
+    {
+      "type": "listHeader",
+      "start": 2,
+      "duration": 2,
+      "number": 1,
+      "title": "REVISAR REQUISITOS"
+    }
+  ]
+}

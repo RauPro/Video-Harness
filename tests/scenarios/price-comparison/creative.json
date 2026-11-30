@@ -1,0 +1,11 @@
+{
+  "description": "Dos precios por bolsa (simulado). Vigésimo y último tiktok, disfruten 🍷🗿 #tailandia",
+  "narration": "spoken",
+  "claims": [
+    {
+      "text": "Los precios de muestra son 20 THB y 40 THB por bolsa.",
+      "status": "verified",
+      "evidence": "Synthetic comparison labels, fixture data, one bag each."
+    }
+  ]
+}
