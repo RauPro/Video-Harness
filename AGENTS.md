@@ -9,6 +9,7 @@ edit: everything an edit needs is expressed in `timeline.json` (schema: `schemas
 
 ```
 vh ingest <folders>            # once per disk/folder; incremental, files stay where they are
+vh refs "<idea>"               # optional: compare references and owned footage before choosing an idea
 vh new projects/<slug> --style raul --format vertical
 vh memory search "<idea>"      # consult past videos before drafting
   write projects/<slug>/script.md
@@ -29,6 +30,7 @@ Use the skills in `.agents/skills/` (also linked as `.claude/skills/`):
 | --- | --- |
 | `make-video` | The user asks for a video. End-to-end procedure. |
 | `footage-search` | Indexing, finding and describing clips. |
+| `idea-research` | Draft ten footage-backed ideas, research references, and rank what to produce. |
 | `timeline-authoring` | Writing/editing `timeline.json`: shots, overlays, SFX, music. |
 | `on-camera-beauty` | Soften contrast and lift the light on shots where Raúl's face is on camera. |
 | `music-sync` | Cut on musical section changes and accent strong beats with punch-ins or flashes. |

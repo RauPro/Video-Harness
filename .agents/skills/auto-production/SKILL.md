@@ -19,6 +19,10 @@ package when blocked, not auto-publish or make up inputs.
 | Timeline → build → QA | Run `vh validate <project>` then `vh creative-check <project>`. Fix determinate issues; if only editorial review blockers remain, build at most a clearly labeled review preview. Build the final and run [video-qa](../video-qa/SKILL.md) before READY. |
 | QA → package | Follow [publish-package](../publish-package/SKILL.md). No posting or memory writes for drafts. |
 
+When starting from clips rather than a chosen idea, use [idea-research](../idea-research/SKILL.md) to rank
+footage-backed options before selecting the format. If public reference access is blocked, flag it rather
+than inventing rankings or findings.
+
 If the exact shot is missing, try place aliases, nearby clips, a different angle from the same sphere, and a
 shorter beat. For atmospheric B-roll only, use a related shot without implying it proves a claim. A sourced
 receipt, map or photo may substitute with rights and context. If only raw `.insv` exists, request exports;

@@ -12,16 +12,23 @@ from pathlib import Path
 from .ffmpeg import contact_sheet, detect_scenes, loudness, probe
 
 
-def fetch(url: str, dest_dir: Path, section: str | None = None) -> Path:
+def require_ytdlp() -> str:
     ytdlp = shutil.which("yt-dlp")
     if not ytdlp:
         raise RuntimeError("yt-dlp not installed (uv sync --extra download, or brew install yt-dlp)")
+    return ytdlp
+
+
+def fetch(url: str, dest_dir: Path, section: str | None = None) -> Path:
+    ytdlp = require_ytdlp()
     dest_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         ytdlp,
         "-f",
         "bv*[height<=720]+ba/b[height<=720]/b",
         "--merge-output-format",
+        "mp4",
+        "--remux-video",
         "mp4",
         "-o",
         str(dest_dir / "video.%(ext)s"),
@@ -100,5 +107,6 @@ def analyze(video: Path, out_dir: Path, *, transcribe: bool = False, model: str 
         result["language"] = lang
         result["words_per_minute"] = round(len(re.findall(r"\w+", text)) / (info.duration / 60), 1)
         result["hook_text"] = " ".join(text.split()[:40])
+        result["transcript"] = text
     (out_dir / "analysis.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     return result

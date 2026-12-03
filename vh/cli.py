@@ -529,6 +529,38 @@ def build(project: ProjectArg, preview: bool = False) -> None:
 
 
 # ---------------------------------------------------------------- styles / references
+@app.command()
+def refs(
+    idea: Annotated[str, typer.Argument(help="Video idea to research on YouTube.")],
+    limit: Annotated[int, typer.Option(min=1, help="Maximum number of search candidates.")] = 10,
+    analyze_count: Annotated[
+        int, typer.Option("--analyze", min=0, help="Download and analyze this many top results.")
+    ] = 3,
+    name: Annotated[str, typer.Option(help="Output folder slug under references/ideas/.")] = "",
+    shorts: Annotated[bool, typer.Option("--shorts/--no-shorts", help="Favor YouTube videos up to 90 seconds.")] = True,
+) -> None:
+    """Rank YouTube references and estimate local footage coverage."""
+    from rich.text import Text
+
+    from .refs import COLUMNS, idea_slug, research, summary_row
+
+    try:
+        out = paths.REPO_ROOT / "references" / "ideas" / idea_slug(idea, name)
+        results = research(idea, out, limit=limit, analyze_count=analyze_count, shorts=shorts)
+    except (OSError, RuntimeError, ValueError) as e:
+        _fail(str(e))
+    table = Table(*COLUMNS)
+    for result in results:
+        table.add_row(*(Text(value) for value in summary_row(result)))
+    console.print(table)
+    if not results:
+        typer.echo("No matching videos found.")
+    for result in results:
+        for error in result["errors"]:
+            typer.echo(f"Warning [{result['id']}]: {error}", err=True)
+    typer.echo(f"Wrote {out / 'refs.json'} and {out / 'refs.md'}")
+
+
 @app.command("analyze-ref")
 def analyze_ref(
     source: Annotated[str, typer.Argument(help="Local video file or URL (YouTube/TikTok via yt-dlp).")],
@@ -543,7 +575,7 @@ def analyze_ref(
     out = paths.REPO_ROOT / "references" / slug
     video = fetch(source, out, section) if source.startswith("http") else Path(source)
     res = analyze(video, out, transcribe=transcribe)
-    print(json.dumps({k: v for k, v in res.items() if k != "sheets"}, indent=2, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in res.items() if k not in {"sheets", "transcript"}}, indent=2, ensure_ascii=False))
     console.print(f"contact sheets: {res['sheets']}")
 
 

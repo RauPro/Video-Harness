@@ -8,7 +8,8 @@ description: End-to-end procedure to turn the user's script + footage into a fin
 1. **Brief.** Get: script (or topic to write one), platform/format (`vertical` 1080x1920 for TikTok/Shorts/Reels,
    `horizontal` for YouTube), style (default `raul`), voice (TTS provider or the user's own recording), footage
    folders. Ask only for what you can't infer. In unattended work, gate on essential footage before paying
-   for voiceover: check the opening and payoff immediately after the draft.
+   for voiceover: check the opening and payoff immediately after the draft. If the user supplies footage
+   but hasn't picked an idea, follow [idea-research](../idea-research/SKILL.md) first.
 2. **Footage.** `vh stats`. If the folders aren't indexed: `vh ingest <folders> --transcribe` (see [footage-search](../footage-search/SKILL.md)).
 3. **Project.** `vh new projects/<slug> --style <style> --format <format> --title "<title>"`.
 4. **Script.** Use [creative-memory](../creative-memory/SKILL.md) before drafting, [content-formats](../content-formats/SKILL.md) to choose a provable payoff, and
