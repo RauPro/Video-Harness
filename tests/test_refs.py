@@ -172,6 +172,22 @@ def test_refs_cli_writes_reports_and_analyzes_top_results(tmp_path, monkeypatch,
     assert "Virality" in result.output and "video unavailable" in result.stderr
 
 
+def test_research_writes_reports_after_one_analysis_fails(tmp_path, monkeypatch, youtube):
+    def analyze_reference(result, out_dir):
+        if result["id"] == "bbbbbbbbbbb":
+            raise IndexError("no audio stream")
+        return {"cuts_per_minute": 30.0, "transcript": "comal"}
+
+    monkeypatch.setattr(refs, "_analyze_reference", analyze_reference)
+    refs.research("comida callejera", tmp_path, analyze_count=2)
+    failed, completed = json.loads((tmp_path / "refs.json").read_text())["results"]
+    assert failed["analysis"] is None
+    assert failed["analysis_error"] == "IndexError: no audio stream"
+    assert completed["analysis"]["transcript"] == "comal"
+    assert completed["analysis_error"] is None
+    assert "Analysis: IndexError: no audio stream" in (tmp_path / "refs.md").read_text()
+
+
 def test_refs_cli_empty_search_and_failure(tmp_path, monkeypatch):
     monkeypatch.setattr("vh.paths.REPO_ROOT", tmp_path)
     monkeypatch.setattr(refs, "require_ytdlp", lambda: "yt-dlp")
@@ -218,7 +234,9 @@ def test_invalid_search_json_and_missing_dependency(monkeypatch):
 def test_style_analysis_exports_full_transcript(tmp_path, monkeypatch):
     text = " ".join(f"word{i}" for i in range(42))
     monkeypatch.setattr("vh.transcribe.transcribe", lambda *args, **kwargs: ([{"text": text}], "es"))
-    monkeypatch.setattr(style_analyze, "probe", lambda path: ProbeInfo(duration=5, width=160, height=280))
+    monkeypatch.setattr(
+        style_analyze, "probe", lambda path: ProbeInfo(duration=5, width=160, height=280, has_audio=True)
+    )
     monkeypatch.setattr(style_analyze, "detect_scenes", lambda *args, **kwargs: [])
     monkeypatch.setattr(style_analyze, "contact_sheet", lambda video, sheet, **kwargs: sheet)
     monkeypatch.setattr(style_analyze, "loudness", lambda path: {"integrated_lufs": -14})
@@ -226,3 +244,19 @@ def test_style_analysis_exports_full_transcript(tmp_path, monkeypatch):
     result = style_analyze.analyze(tmp_path / "video.mp4", tmp_path, transcribe=True)
     assert "word41" not in result["hook_text"]
     assert json.loads((tmp_path / "analysis.json").read_text())["transcript"] == text
+
+
+def test_style_analysis_skips_transcription_without_audio(tmp_path, monkeypatch):
+    def transcribe(*args, **kwargs):
+        pytest.fail("video without audio must not reach speech recognition")
+
+    monkeypatch.setattr("vh.transcribe.transcribe", transcribe)
+    monkeypatch.setattr(style_analyze, "probe", lambda path: ProbeInfo(duration=5, width=160, height=280))
+    monkeypatch.setattr(style_analyze, "detect_scenes", lambda *args, **kwargs: [])
+    monkeypatch.setattr(style_analyze, "contact_sheet", lambda video, sheet, **kwargs: sheet)
+    monkeypatch.setattr(style_analyze, "loudness", lambda path: {})
+    monkeypatch.setattr(style_analyze.subprocess, "run", lambda *args, **kwargs: None)
+    result = style_analyze.analyze(tmp_path / "video.mp4", tmp_path, transcribe=True)
+    assert result["transcript"] == ""
+    assert result["language"] is None
+    assert result["words_per_minute"] == 0

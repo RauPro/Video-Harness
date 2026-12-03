@@ -197,6 +197,7 @@ def search_youtube(idea: str, *, limit: int = 10, shorts: bool = True) -> list[d
                 "score": score,
                 "metrics": metrics,
                 "analysis": None,
+                "analysis_error": None,
                 "coverage": None,
                 "errors": errors,
             }
@@ -299,8 +300,9 @@ def research(idea: str, out_dir: Path, *, limit: int = 10, analyze_count: int = 
             for result in results[:analyze_count]:
                 try:
                     analysis = _analyze_reference(result, out_dir)
-                except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as e:
-                    result["errors"].append(f"Analysis: {e}")
+                except Exception as e:
+                    result["analysis_error"] = f"{type(e).__name__}: {e}"
+                    result["errors"].append(f"Analysis: {result['analysis_error']}")
                     continue
                 result["analysis"] = analysis
                 result["coverage"] = catalog_coverage(catalog, idea, result["title"], analysis["transcript"])

@@ -102,7 +102,7 @@ def analyze(video: Path, out_dir: Path, *, transcribe: bool = False, model: str 
         from .transcribe import plain_text
         from .transcribe import transcribe as stt
 
-        words, lang = stt(video, model=model)
+        words, lang = stt(video, model=model) if info.has_audio else ([], None)
         text = plain_text(words)
         result["language"] = lang
         result["words_per_minute"] = round(len(re.findall(r"\w+", text)) / (info.duration / 60), 1)
