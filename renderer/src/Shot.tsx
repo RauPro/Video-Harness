@@ -36,6 +36,10 @@ export const Shot: React.FC<{clip: VideoClip}> = ({clip}) => {
   const t = clip.transitionIn;
   let transform = `scale(${scale})`;
   let filter = GRADES[clip.grade];
+  if (clip.beauty) {
+    const {contrast, brightness, exposure} = clip.beauty;
+    filter = `${filter === 'none' ? '' : filter} contrast(${contrast}) brightness(${brightness * (1 + exposure)})`.trim();
+  }
   let opacity = 1;
   let flash = 0;
   let glitch: React.ReactNode = null;

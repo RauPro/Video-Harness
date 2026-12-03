@@ -8,6 +8,12 @@ export type Transition = {
   color: string;
 };
 
+export type Beauty = {
+  contrast: number;
+  brightness: number;
+  exposure: number;
+};
+
 export type VideoClip = {
   id: string;
   source: string;
@@ -23,6 +29,7 @@ export type VideoClip = {
   punchScale: number;
   transitionIn?: Transition;
   grade: 'none' | 'warm' | 'cool' | 'vivid' | 'bw' | 'film';
+  beauty?: Beauty;
   src: string;
   srcIn?: number;
   tailMax?: number;

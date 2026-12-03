@@ -41,6 +41,8 @@ description: How to write timeline.json for vh — shots, fits, punch-ins, trans
 - `speed`: greater than 0.1 through 8; keep intelligible. `volume`: natural sound level (0 mutes; keep
   0.2-0.5 under voice for ambience).
 - `grade`: `none|warm|cool|vivid|bw|film`. `reframe`: 360 footage only (see [insta360](../insta360/SKILL.md)).
+- `beauty: {}`: opt in for shots where Raúl's face is on camera, not b-roll. See [on-camera-beauty](../on-camera-beauty/SKILL.md)
+  for the default contrast, brightness and exposure recipe.
 
 ## Overlays (`overlays[]`), all with `start`, `duration`, optional `sfx`
 

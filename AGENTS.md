@@ -28,6 +28,7 @@ Use the skills in `.agents/skills/` (also linked as `.claude/skills/`):
 | `make-video` | The user asks for a video. End-to-end procedure. |
 | `footage-search` | Indexing, finding and describing clips. |
 | `timeline-authoring` | Writing/editing `timeline.json`: shots, overlays, SFX, music. |
+| `on-camera-beauty` | Soften contrast and lift the light on shots where Raúl's face is on camera. |
 | `creator-styles` | Picking/applying a style (`raul`, `eric-struk`, `luisito`, `sam-tyler`) or adding one. |
 | `video-qa` | After every render: read `out/qa.json`, look at frames, fix, re-render. |
 | `insta360` | Any 360 footage (reframing, exports). |
