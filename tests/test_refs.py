@@ -88,6 +88,21 @@ def test_coverage_counts_query_hits_and_identifies_available_clips(tmp_path):
         catalog.close()
 
 
+def test_coverage_finds_available_clips_after_the_catalog_default_limit(tmp_path):
+    catalog = Catalog(tmp_path / "catalog.db")
+    try:
+        for i in range(31):
+            _clip(catalog, tmp_path, f"c_offline{i}", "Pupusas", online=False, rating=5)
+        for i in range(6):
+            _clip(catalog, tmp_path, f"c_local{i}", "Pupusas", rating=4)
+        report = refs.catalog_coverage(catalog, "pupusas", "", "")
+        assert report["score"] == 100
+        assert len(report["matched_clip_ids"]) == 5
+        assert all(clip_id.startswith("c_local") for clip_id in report["matched_clip_ids"])
+    finally:
+        catalog.close()
+
+
 @pytest.fixture
 def youtube(monkeypatch):
     low, high, long = "aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"

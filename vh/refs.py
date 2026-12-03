@@ -12,6 +12,7 @@ from contextlib import closing
 from datetime import UTC, date, datetime
 from hashlib import sha256
 from html import escape
+from itertools import islice
 from pathlib import Path
 
 from .catalog import Catalog
@@ -227,12 +228,12 @@ def catalog_coverage(catalog: Catalog, idea: str, title: str, transcript: str) -
                 seen.add(term)
     matches = []
     for query in queries:
-        ids = [
+        available_ids = (
             clip.id
-            for clip in catalog.search(query)
+            for clip in catalog.search(query, limit=-1)
             if not (clip.rating and clip.rating < 3) and clip.kind != "insv_raw" and Path(clip.path).is_file()
-        ][:5]
-        matches.append({"query": query, "clip_ids": ids})
+        )
+        matches.append({"query": query, "clip_ids": list(islice(available_ids, 5))})
     hits = sum(bool(match["clip_ids"]) for match in matches)
     return {
         "heuristic": True,
