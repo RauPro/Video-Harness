@@ -7,7 +7,8 @@ description: Find CapCut-style music beats and highlights and use them for cuts 
 
 1. Set the music track in `timeline.json`. Run `vh beats <project>` to write `beats.json` with a tempo
    estimate and events in output seconds. The project scan accounts for the music's start, trim, and loops.
-   To inspect a file before choosing it, run `vh beats <audio> --out -` for JSON in source seconds.
+   To inspect a file before choosing it, run `vh beats <audio>` for `<audio stem>.beats.json` in source seconds,
+   or `vh beats <audio> --out -` to print the JSON. The default file scan leaves the project beat map alone.
 2. Listen around the strongest **bumps** first: they flag large changes in loudness or frequency, such as
    a drop, entrance, or section change. Save those for meaningful cut points or changes of angle.
    **Beats** are the estimated pulse; **onsets** flag individual attacks. Not every attack or beat needs a cut.

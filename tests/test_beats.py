@@ -73,6 +73,22 @@ def test_beats_cli_project_offsets_and_loops(music):
 
 
 @needs_ffmpeg
+def test_beats_file_scan_preserves_project_beat_map(music):
+    project = music.parent
+    save_timeline(Timeline(duration=12, music={"src": music.name, "start": 1}), project / "timeline.json")
+    result = runner.invoke(app, ["beats", str(project)])
+    assert result.exit_code == 0, result.output
+    project_map = project / "beats.json"
+    before = project_map.read_bytes()
+
+    result = runner.invoke(app, ["beats", str(music)])
+    assert result.exit_code == 0, result.output
+    assert project_map.read_bytes() == before
+    source_map = BeatMap.model_validate_json(music.with_suffix(".beats.json").read_text())
+    assert any(e.kind == "bump" and abs(e.time - 6) < 0.12 for e in source_map.events)
+
+
+@needs_ffmpeg
 def test_beats_empty_and_cli_errors(tmp_path):
     silent = tmp_path / "silence.wav"
     write_wave(silent, np.zeros(SAMPLE_RATE))

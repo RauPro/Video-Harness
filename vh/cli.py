@@ -322,7 +322,7 @@ def beats(
     from .timeline import resolve_overlay_starts
 
     project = audio_or_project if audio_or_project.is_dir() else None
-    destination = out or ((project or audio_or_project.parent) / "beats.json")
+    destination = out or (project / "beats.json" if project else audio_or_project.with_suffix(".beats.json"))
     try:
         if project:
             tl = _tl(project)
