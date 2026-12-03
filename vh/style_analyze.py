@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import statistics
@@ -12,16 +13,36 @@ from pathlib import Path
 from .ffmpeg import contact_sheet, detect_scenes, loudness, probe
 
 
-def fetch(url: str, dest_dir: Path, section: str | None = None) -> Path:
+def reference_json(report: dict) -> str:
+    def clean(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [clean(item) for item in value]
+        return value
+
+    return json.dumps(clean(report), indent=2, ensure_ascii=False, allow_nan=False)
+
+
+def require_ytdlp() -> str:
     ytdlp = shutil.which("yt-dlp")
     if not ytdlp:
         raise RuntimeError("yt-dlp not installed (uv sync --extra download, or brew install yt-dlp)")
+    return ytdlp
+
+
+def fetch(url: str, dest_dir: Path, section: str | None = None) -> Path:
+    ytdlp = require_ytdlp()
     dest_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         ytdlp,
         "-f",
         "bv*[height<=720]+ba/b[height<=720]/b",
         "--merge-output-format",
+        "mp4",
+        "--remux-video",
         "mp4",
         "-o",
         str(dest_dir / "video.%(ext)s"),
@@ -95,10 +116,11 @@ def analyze(video: Path, out_dir: Path, *, transcribe: bool = False, model: str 
         from .transcribe import plain_text
         from .transcribe import transcribe as stt
 
-        words, lang = stt(video, model=model)
+        words, lang = stt(video, model=model) if info.has_audio else ([], None)
         text = plain_text(words)
         result["language"] = lang
         result["words_per_minute"] = round(len(re.findall(r"\w+", text)) / (info.duration / 60), 1)
         result["hook_text"] = " ".join(text.split()[:40])
-    (out_dir / "analysis.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+        result["transcript"] = text
+    (out_dir / "analysis.json").write_text(reference_json(result), encoding="utf-8")
     return result

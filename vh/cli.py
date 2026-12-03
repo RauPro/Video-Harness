@@ -312,6 +312,91 @@ def segments(project: ProjectArg) -> None:
 
 
 @app.command()
+def beats(
+    audio_or_project: Annotated[Path, typer.Argument(help="Audio file or project directory.")],
+    out: Annotated[Path | None, typer.Option(help="Write JSON here; use - for stdout.")] = None,
+) -> None:
+    """Find musical beats, onsets and section changes."""
+    from .beats import KINDS, analyze
+    from .ffmpeg import FFmpegError
+    from .timeline import resolve_overlay_starts
+
+    project = audio_or_project if audio_or_project.is_dir() else None
+    destination = out or (project / "beats.json" if project else audio_or_project.with_suffix(".beats.json"))
+    try:
+        if project:
+            tl = _tl(project)
+            if tl.music is None:
+                raise ValueError("timeline has no music; set music.src or pass an audio file")
+            duration = resolve_overlay_starts(tl, project).computed_duration()
+            result = analyze(project / tl.music.src, tl, duration=duration)
+        else:
+            result = analyze(audio_or_project)
+        data = result.model_dump_json(indent=2) + "\n"
+        stdout = destination == Path("-")
+        if stdout:
+            typer.echo(data, nl=False)
+        else:
+            destination.write_text(data)
+    except (OSError, ValueError, FFmpegError) as e:
+        if destination == Path("-"):
+            typer.echo(f"error: {e}", err=True)
+            raise typer.Exit(1) from e
+        _fail(str(e))
+    counts = ", ".join(f"{sum(event.kind == kind for event in result.events)} {kind}" for kind in KINDS)
+    tempo = f"{result.tempo:.1f} BPM" if result.tempo is not None else "undetermined"
+    bumps = sorted((event for event in result.events if event.kind == "bump"), key=lambda e: -e.strength)[:5]
+    top = ", ".join(f"{event.time:.3f}s ({event.strength:.2f})" for event in bumps) or "none"
+    typer.echo(f"Tempo: {tempo}; {counts}\nTop bumps: {top}", err=stdout)
+    if not stdout:
+        typer.echo(f"Wrote {destination}")
+
+
+@app.command()
+def snap(
+    project: ProjectArg,
+    tolerance: Annotated[float, typer.Option(min=0, help="Maximum cut displacement in seconds.")] = 0.25,
+    kinds: Annotated[str, typer.Option(help="Comma-separated event kinds: bump, beat, onset.")] = "bump,beat",
+    dry_run: Annotated[bool, typer.Option(help="Show changes without writing timeline.json.")] = False,
+) -> None:
+    """Move existing cuts to nearby events in the project's beats.json."""
+    import math
+
+    from .beats import KINDS, BeatMap, snap_boundaries
+    from .timeline import save_timeline
+
+    selected = frozenset(kind.strip() for kind in kinds.split(","))
+    if not selected <= set(KINDS):
+        _fail("kinds must be a comma-separated list of bump, beat, onset")
+    try:
+        tl = _tl(project)
+        path = project / "beats.json"
+        if not path.is_file():
+            raise ValueError(f"{path} not found; run `vh beats {project}` first")
+        events = BeatMap.model_validate_json(path.read_text())
+        phrases = project / "phrases.json"
+        edges = ()
+        if phrases.is_file():
+            offset = math.floor(tl.voiceover.start * tl.fps + 0.5) / tl.fps if tl.voiceover else 0.0
+            edges = tuple(
+                float(phrase[edge]) + offset for phrase in json.loads(phrases.read_text()) for edge in ("start", "end")
+            )
+            if not all(math.isfinite(edge) for edge in edges):
+                raise ValueError("phrase times must be finite")
+        updated, changes = snap_boundaries(tl, events, tolerance=tolerance, kinds=selected, phrase_edges=edges)
+        if changes and not dry_run:
+            save_timeline(updated, project / "timeline.json")
+    except (OSError, ValueError, TypeError, KeyError) as e:
+        _fail(str(e))
+    for left, right, before, event in changes:
+        typer.echo(f"{left} / {right}: {before:.3f}s -> {event.time:.3f}s ({event.kind}, {event.strength:.2f})")
+    mode = "would move" if dry_run else "moved"
+    typer.echo(
+        f"{mode.capitalize()} {len(changes)} cut(s)" + ("; timeline.json unchanged" if dry_run or not changes else "")
+    )
+
+
+@app.command()
 def validate(project: ProjectArg) -> None:
     """Validate timeline.json against the schema and lint it."""
     from pydantic import ValidationError
@@ -444,6 +529,38 @@ def build(project: ProjectArg, preview: bool = False) -> None:
 
 
 # ---------------------------------------------------------------- styles / references
+@app.command()
+def refs(
+    idea: Annotated[str, typer.Argument(help="Video idea to research on YouTube.")],
+    limit: Annotated[int, typer.Option(min=1, help="Maximum number of search candidates.")] = 10,
+    analyze_count: Annotated[
+        int, typer.Option("--analyze", min=0, help="Download and analyze this many top results.")
+    ] = 3,
+    name: Annotated[str, typer.Option(help="Output folder slug under references/ideas/.")] = "",
+    shorts: Annotated[bool, typer.Option("--shorts/--no-shorts", help="Favor YouTube videos up to 90 seconds.")] = True,
+) -> None:
+    """Rank YouTube references and estimate local footage coverage."""
+    from rich.text import Text
+
+    from .refs import COLUMNS, idea_slug, research, summary_row
+
+    try:
+        out = paths.REPO_ROOT / "references" / "ideas" / idea_slug(idea, name)
+        results = research(idea, out, limit=limit, analyze_count=analyze_count, shorts=shorts)
+    except (OSError, RuntimeError, ValueError) as e:
+        _fail(str(e))
+    table = Table(*COLUMNS)
+    for result in results:
+        table.add_row(*(Text(value) for value in summary_row(result)))
+    console.print(table)
+    if not results:
+        typer.echo("No matching videos found.")
+    for result in results:
+        for error in result["errors"]:
+            typer.echo(f"Warning [{result['id']}]: {error}", err=True)
+    typer.echo(f"Wrote {out / 'refs.json'} and {out / 'refs.md'}")
+
+
 @app.command("analyze-ref")
 def analyze_ref(
     source: Annotated[str, typer.Argument(help="Local video file or URL (YouTube/TikTok via yt-dlp).")],
@@ -452,13 +569,13 @@ def analyze_ref(
     transcribe: bool = False,
 ) -> None:
     """Measure a reference video's pacing (cuts/min, shot lengths, loudness) + contact sheets."""
-    from .style_analyze import analyze, fetch
+    from .style_analyze import analyze, fetch, reference_json
 
     slug = name or Path(source).stem or "ref"
     out = paths.REPO_ROOT / "references" / slug
     video = fetch(source, out, section) if source.startswith("http") else Path(source)
     res = analyze(video, out, transcribe=transcribe)
-    print(json.dumps({k: v for k, v in res.items() if k != "sheets"}, indent=2, ensure_ascii=False))
+    print(reference_json({k: v for k, v in res.items() if k not in {"sheets", "transcript"}}))
     console.print(f"contact sheets: {res['sheets']}")
 
 

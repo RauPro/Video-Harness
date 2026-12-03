@@ -51,6 +51,12 @@ class Reframe(Model):
     fov: float = Field(100, ge=30, le=170)
 
 
+class Beauty(Model):
+    contrast: float = Field(0.9, ge=0.5, le=1.5, description="Contrast multiplier; below 1 softens skin texture.")
+    brightness: float = Field(1.08, ge=0.5, le=1.5, description="Light multiplier; 1 leaves brightness unchanged.")
+    exposure: float = Field(0.1, ge=-0.5, le=0.5, description="Extra light as a brightness multiplier of 1 + exposure.")
+
+
 class VideoClip(Model):
     id: str
     source: str = Field(description="Catalog clip id (e.g. 'c_1a2b3c4d') or a file path.")
@@ -67,6 +73,7 @@ class VideoClip(Model):
     transitionIn: Transition | None = None
     reframe: Reframe | None = None
     grade: Literal["none", "warm", "cool", "vivid", "bw", "film"] = "none"
+    beauty: Beauty | None = Field(None, description="Opt-in light and contrast correction for on-camera shots.")
     note: str = ""
     src: str | None = Field(None, description="Set by `vh conform`: conformed file relative to project.")
     srcIn: float | None = Field(None, description="Set by `vh conform`: offset inside the conformed file.")

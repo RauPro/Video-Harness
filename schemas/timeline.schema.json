@@ -79,6 +79,37 @@
       "title": "ArrowCallout",
       "type": "object"
     },
+    "Beauty": {
+      "additionalProperties": false,
+      "properties": {
+        "contrast": {
+          "default": 0.9,
+          "description": "Contrast multiplier; below 1 softens skin texture.",
+          "maximum": 1.5,
+          "minimum": 0.5,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "brightness": {
+          "default": 1.08,
+          "description": "Light multiplier; 1 leaves brightness unchanged.",
+          "maximum": 1.5,
+          "minimum": 0.5,
+          "title": "Brightness",
+          "type": "number"
+        },
+        "exposure": {
+          "default": 0.1,
+          "description": "Extra light as a brightness multiplier of 1 + exposure.",
+          "maximum": 0.5,
+          "minimum": -0.5,
+          "title": "Exposure",
+          "type": "number"
+        }
+      },
+      "title": "Beauty",
+      "type": "object"
+    },
     "Captions": {
       "additionalProperties": false,
       "properties": {
@@ -1415,6 +1446,18 @@
           ],
           "title": "Grade",
           "type": "string"
+        },
+        "beauty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Beauty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Opt-in light and contrast correction for on-camera shots."
         },
         "note": {
           "default": "",

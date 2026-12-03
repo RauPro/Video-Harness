@@ -36,6 +36,37 @@ def test_formats():
     assert Timeline(format="square").size == (1080, 1080)
 
 
+def test_beauty_is_opt_in_with_defaults():
+    assert clip(0, 0, 1).beauty is None
+    assert clip(0, 0, 1, beauty=None).beauty is None
+    assert clip(0, 0, 1, beauty={}).beauty.model_dump() == {
+        "contrast": 0.9,
+        "brightness": 1.08,
+        "exposure": 0.1,
+    }
+    assert clip(0, 0, 1, beauty={"exposure": 0}).beauty.model_dump() == {
+        "contrast": 0.9,
+        "brightness": 1.08,
+        "exposure": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("contrast", 0.49),
+        ("contrast", 1.51),
+        ("brightness", 0.49),
+        ("brightness", 1.51),
+        ("exposure", -0.51),
+        ("exposure", 0.51),
+    ],
+)
+def test_beauty_rejects_out_of_range_controls(field, value):
+    with pytest.raises(ValidationError, match=rf"beauty\.{field}"):
+        clip(0, 0, 1, beauty={field: value})
+
+
 def test_rejects_unknown_overlay_and_fields():
     with pytest.raises(ValidationError):
         Timeline(overlays=[{"type": "nope", "start": 0, "duration": 1}])
