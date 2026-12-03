@@ -152,7 +152,12 @@ def test_refs_cli_writes_reports_and_analyzes_top_results(tmp_path, monkeypatch,
 
     def analyze(video, folder, *, transcribe):
         assert video == media and transcribe and folder.name == "bbbbbbbbbbb"
-        return {"transcript": "comal", "cuts_per_minute": 30.0, "sheets": [str(folder / "sheet_00.jpg")]}
+        return {
+            "transcript": "comal",
+            "cuts_per_minute": 30.0,
+            "sheets": [str(folder / "sheet_00.jpg")],
+            "loudness": {"integrated_lufs": float("-inf"), "true_peak_db": float("-inf"), "lra": 0.0},
+        }
 
     monkeypatch.setattr(refs, "fetch", fetch)
     monkeypatch.setattr(refs, "analyze", analyze)
@@ -166,6 +171,7 @@ def test_refs_cli_writes_reports_and_analyzes_top_results(tmp_path, monkeypatch,
     report = json.loads((out / "refs.json").read_text())
     top, second = report["results"]
     assert top["coverage"]["score"] == 100 and top["analysis"]["transcript"] == "comal"
+    assert top["analysis"]["loudness"] == {"integrated_lufs": None, "true_peak_db": None, "lra": 0.0}
     assert second["analysis"] is second["coverage"] is None
     md = (out / "refs.md").read_text()
     assert "Pupusas \\| mercado" in md and "Coverage (heuristic)" in md
@@ -239,11 +245,13 @@ def test_style_analysis_exports_full_transcript(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(style_analyze, "detect_scenes", lambda *args, **kwargs: [])
     monkeypatch.setattr(style_analyze, "contact_sheet", lambda video, sheet, **kwargs: sheet)
-    monkeypatch.setattr(style_analyze, "loudness", lambda path: {"integrated_lufs": -14})
+    monkeypatch.setattr(style_analyze, "loudness", lambda path: {"integrated_lufs": float("-inf")})
     monkeypatch.setattr(style_analyze.subprocess, "run", lambda *args, **kwargs: None)
     result = style_analyze.analyze(tmp_path / "video.mp4", tmp_path, transcribe=True)
     assert "word41" not in result["hook_text"]
-    assert json.loads((tmp_path / "analysis.json").read_text())["transcript"] == text
+    report = json.loads((tmp_path / "analysis.json").read_text())
+    assert report["transcript"] == text
+    assert report["loudness"]["integrated_lufs"] is None
 
 
 def test_style_analysis_skips_transcription_without_audio(tmp_path, monkeypatch):

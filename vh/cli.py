@@ -569,13 +569,13 @@ def analyze_ref(
     transcribe: bool = False,
 ) -> None:
     """Measure a reference video's pacing (cuts/min, shot lengths, loudness) + contact sheets."""
-    from .style_analyze import analyze, fetch
+    from .style_analyze import analyze, fetch, reference_json
 
     slug = name or Path(source).stem or "ref"
     out = paths.REPO_ROOT / "references" / slug
     video = fetch(source, out, section) if source.startswith("http") else Path(source)
     res = analyze(video, out, transcribe=transcribe)
-    print(json.dumps({k: v for k, v in res.items() if k not in {"sheets", "transcript"}}, indent=2, ensure_ascii=False))
+    print(reference_json({k: v for k, v in res.items() if k not in {"sheets", "transcript"}}))
     console.print(f"contact sheets: {res['sheets']}")
 
 

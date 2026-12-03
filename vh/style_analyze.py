@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import statistics
@@ -10,6 +11,19 @@ import subprocess
 from pathlib import Path
 
 from .ffmpeg import contact_sheet, detect_scenes, loudness, probe
+
+
+def reference_json(report: dict) -> str:
+    def clean(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [clean(item) for item in value]
+        return value
+
+    return json.dumps(clean(report), indent=2, ensure_ascii=False, allow_nan=False)
 
 
 def require_ytdlp() -> str:
@@ -108,5 +122,5 @@ def analyze(video: Path, out_dir: Path, *, transcribe: bool = False, model: str 
         result["words_per_minute"] = round(len(re.findall(r"\w+", text)) / (info.duration / 60), 1)
         result["hook_text"] = " ".join(text.split()[:40])
         result["transcript"] = text
-    (out_dir / "analysis.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    (out_dir / "analysis.json").write_text(reference_json(result), encoding="utf-8")
     return result

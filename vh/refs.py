@@ -15,7 +15,7 @@ from html import escape
 from pathlib import Path
 
 from .catalog import Catalog
-from .style_analyze import analyze, fetch, require_ytdlp
+from .style_analyze import analyze, fetch, reference_json, require_ytdlp
 from .transcribe import normalize_word
 
 VIDEO_ID = re.compile(r"[\w-]{11}", re.ASCII)
@@ -268,7 +268,7 @@ def _markdown_label(value: str) -> str:
 def _write_reports(out_dir: Path, idea: str, results: list[dict], *, shorts: bool) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     report = {"idea": idea, "shorts": shorts, "coverage_method": COVERAGE_METHOD, "results": results}
-    (out_dir / "refs.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out_dir / "refs.json").write_text(reference_json(report) + "\n", encoding="utf-8")
     lines = [
         f"# References: {_markdown_label(idea)}",
         "",
