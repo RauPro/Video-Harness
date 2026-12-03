@@ -18,6 +18,8 @@ vh captions projects/<slug> [--audio my_voice.m4a]   # captions.json + phrases.j
 vh segments projects/<slug>    # phrases + shot budget for the style
 vh search "..."; vh show <id>  # find shots; LOOK at the contact sheet before using a clip
   write projects/<slug>/timeline.json
+vh beats projects/<slug>       # optional, if the timeline has music: find beats, onsets and bumps
+vh snap projects/<slug> --dry-run  # review suggested cut moves; rerun without --dry-run to apply
 vh build projects/<slug>       # validate -> conform -> render -> qa
 ```
 
@@ -29,6 +31,7 @@ Use the skills in `.agents/skills/` (also linked as `.claude/skills/`):
 | `footage-search` | Indexing, finding and describing clips. |
 | `timeline-authoring` | Writing/editing `timeline.json`: shots, overlays, SFX, music. |
 | `on-camera-beauty` | Soften contrast and lift the light on shots where Raúl's face is on camera. |
+| `music-sync` | Cut on musical section changes and accent strong beats with punch-ins or flashes. |
 | `creator-styles` | Picking/applying a style (`raul`, `eric-struk`, `luisito`, `sam-tyler`) or adding one. |
 | `video-qa` | After every render: read `out/qa.json`, look at frames, fix, re-render. |
 | `insta360` | Any 360 footage (reframing, exports). |

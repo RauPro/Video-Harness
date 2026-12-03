@@ -28,7 +28,8 @@ description: End-to-end procedure to turn the user's script + footage into a fin
 7. **Plan shots.** `vh segments <p>` lists phrases and the shot budget. For each beat, `vh search` for footage, open
    contact sheets, pick the best moment (`sourceIn`). Prefer clips with motion; match what the narration says.
 8. **Timeline.** Use [timeline-authoring](../timeline-authoring/SKILL.md), [creator-styles](../creator-styles/SKILL.md) and [insta360](../insta360/SKILL.md) as needed. Run `vh validate <p>`
-   before the creative gate in [auto-production](../auto-production/SKILL.md).
+   before the creative gate in [auto-production](../auto-production/SKILL.md). If the edit has music, use
+   [music-sync](../music-sync/SKILL.md) to review nearby beat or section-change cuts without overriding narration.
 9. **Iterate fast.** `vh still <p> --at <s>` for overlays, `vh conform <p> && vh render <p> --preview` for timing.
 10. **Final.** `vh build <p>` → `out/final.mp4`. Follow [video-qa](../video-qa/SKILL.md) until `vh qa` is clean and the frames look right.
 11. **Deliver.** Follow [publish-package](../publish-package/SKILL.md) for metadata, creative sign-off and a READY or REVIEW label.

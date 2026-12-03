@@ -86,6 +86,7 @@ transcripts, unmatched words or occurrences, and starts before zero.
   scratch) or a file in the project. Use hits for emphasis, not every entrance; keep volume 0.4-0.7.
 - Music: `src`, `volume`, `duckTo` (level under speech), `fadeIn`, `fadeOut`, `sourceIn`. Ducking follows the
   caption word timings. Use music the user owns or royalty-free; TikTok/YouTube library audio can't be embedded.
+- For cuts, punch-ins and flashes aligned to music, see [music-sync](../music-sync/SKILL.md).
 - Final mix is normalized to -14 LUFS / -1 dBTP.
 
 ## Timing recipe
