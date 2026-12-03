@@ -178,7 +178,7 @@ def test_refs_cli_empty_search_and_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(refs.subprocess, "run", lambda args, **kwargs: subprocess.CompletedProcess(args, 0, "\n", ""))
     result = runner.invoke(app, ["refs", "¿Pupúsas—en el mercado?", "--analyze", "0"])
     assert result.exit_code == 0, result.output
-    out = tmp_path / "references" / "ideas" / "pupusas-en-el-mercado"
+    out = tmp_path / "references" / "ideas" / refs.idea_slug("¿Pupúsas—en el mercado?")
     assert json.loads((out / "refs.json").read_text())["results"] == []
     assert "No matching videos" in result.output
     result = runner.invoke(app, ["refs", "food", "--name", "../../elsewhere"])
@@ -191,7 +191,17 @@ def test_refs_cli_empty_search_and_failure(tmp_path, monkeypatch):
     result = runner.invoke(app, ["refs", "food"])
     assert result.exit_code == 1
     assert "YouTube blocked" in result.output
-    assert not (out.parent / "food").exists()
+    assert not (out.parent / refs.idea_slug("food")).exists()
+
+
+def test_default_idea_slug_keeps_symbol_variants_separate():
+    first = refs.idea_slug("¿Pupúsas—en el mercado?")
+    assert first.startswith("pupusas-en-el-mercado-")
+    assert first == refs.idea_slug("  ¿Pupu\u0301sas—en  el mercado?  ")
+    assert first != refs.idea_slug("¡Pupúsas—en el mercado!")
+    assert refs.idea_slug("$500") != refs.idea_slug("€500")
+    assert len(refs.idea_slug("x" * 200)) == 100
+    assert refs.idea_slug("¿Pupúsas—en el mercado?", "mi-idea") == "mi-idea"
 
 
 def test_invalid_search_json_and_missing_dependency(monkeypatch):

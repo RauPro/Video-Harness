@@ -6,9 +6,11 @@ import json
 import math
 import re
 import subprocess
+import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import UTC, date, datetime
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 
@@ -50,14 +52,16 @@ STOP_WORDS = frozenset(
 
 
 def idea_slug(idea: str, name: str = "") -> str:
-    slug = name or "-".join(re.findall(r"[a-z0-9]+", "_".join(_tokens(idea))))
-    if not slug:
-        slug = "idea"
-    if not SLUG.fullmatch(slug):
-        raise ValueError("name must be a lowercase slug (e.g. comida-callejera)")
-    if name and len(slug) > 100:
-        raise ValueError("name must be at most 100 characters")
-    return slug[:100].rstrip("-")
+    if name:
+        if not SLUG.fullmatch(name):
+            raise ValueError("name must be a lowercase slug (e.g. comida-callejera)")
+        if len(name) > 100:
+            raise ValueError("name must be at most 100 characters")
+        return name
+    normalized = " ".join(unicodedata.normalize("NFC", idea).split())
+    slug = "-".join(re.findall(r"[a-z0-9]+", "_".join(_tokens(normalized)))) or "idea"
+    digest = sha256(normalized.encode()).hexdigest()[:12]
+    return f"{slug[:87].rstrip('-')}-{digest}"
 
 
 def _number(value: object) -> float | None:
